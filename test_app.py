@@ -1,0 +1,220 @@
+import unittest, tempfile, base64, io
+from pathlib import Path
+from unittest.mock import Mock, patch
+import datalayer as dl
+dl.CACHE_DIR = Path(tempfile.mkdtemp()); dl._HIST = None
+import app
+
+def rec(state, district, market, commodity, modal, date="27/11/2026", variety="Other"):
+    return {"state": state, "district": district, "market": market, "commodity": commodity, "variety": variety,
+            "arrival_date": date, "min_price": str(modal - 300), "max_price": str(modal + 300), "modal_price": str(modal)}
+
+MH = [rec("Maharashtra", "Nashik", "Lasalgaon", "Onion", 1700), rec("Maharashtra", "Nashik", "Lasalgaon", "Onion", 1750, variety="Red"),
+      rec("Maharashtra", "Pune", "Pune", "Onion", 1500), rec("Maharashtra", "Pune", "Pune", "Rice", 3100),
+      rec("Maharashtra", "Nashik", "Nashik", "Rice", 3000), rec("Maharashtra", "Nashik", "Nashik", "Bhindi(Ladies Finger)", 3500),
+      rec("Maharashtra", "Nashik", "Nashik", "Wheat", 2800)]
+PB = [rec("Punjab", "Ludhiana", "Ludhiana", "Wheat", 2500), rec("Punjab", "Ludhiana", "Ludhiana", "Paddy(Dhan)(Common)", 2300)]
+
+def fake_get(params, timeout=None, tries=3):
+    key = [v for k, v in params.items() if k.startswith("filters")]
+    data = PB if key and key[0] == "Punjab" else MH if key and key[0] == "Maharashtra" else []
+    return {"total": len(data), "records": data}, None
+
+class T(unittest.TestCase):
+    def setUp(self):
+        dl.KEY = "x"; app.KEY = "x"; dl._S.clear(); dl._HIST = {}
+        self.c = app.app.test_client()
+        with patch.object(dl, "_get", fake_get):
+            dl._entry("Maharashtra"); dl._refresh("Maharashtra"); dl._entry("Punjab"); dl._refresh("Punjab")
+
+    def q(self, text, lang="en", **kw):
+        return self.c.post("/api/query", json={"text": text, "lang": lang, **kw}).get_json()
+
+    def test_any_crop_from_data_not_a_fixed_list(self):
+        ids = {c["id"] for c in self.c.get("/api/meta?state=Maharashtra&lang=en").get_json()["commodities"]}
+        self.assertTrue({"Onion", "Rice", "Wheat", "Bhindi(Ladies Finger)"} <= ids)
+
+    def test_rice_typed_in_english_and_marathi(self):
+        self.assertEqual(self.q("rice price in Pune")["title"], "Rice · Pune")
+        r = self.q("पुण्यात तांदळाचा भाव", "mr")
+        self.assertEqual(r["type"], "price"); self.assertIn("तांदूळ", r["title"]); self.assertIn("पुणे", r["title"])
+
+    def test_city_query_matches_market_with_apmc_prefix(self):
+        rows = dl._S["Maharashtra"]["rows"]
+        rows[:] = [r for r in rows if r["market"] != "Pune"]
+        rows.append({"commodity": "Rice", "market": "APMC Pune", "district": "Pune",
+                     "date": "2026-11-27", "min": 2800, "max": 3400, "modal": 3100})
+        r = self.q("rice price in Pune")
+        self.assertEqual(r["type"], "price")
+        self.assertEqual(r["record"]["modal"], 3100)
+
+    def test_spoken_price_report_localizes_apmc_city(self):
+        dl._S["Maharashtra"]["rows"].append(
+            {"commodity": "Wheat", "market": "APMC Beed", "district": "Beed",
+             "date": "2026-11-28", "min": 3500, "max": 3738, "modal": 3619})
+        r = self.q("Beed mein gehu ka bhav", "hi")
+        self.assertEqual(r["speech_title"], "गेहूं · बीड")
+        self.assertIn("बीड मंडी में", r["speech_reply"])
+        self.assertNotIn("APMC", r["speech_reply"])
+        r = self.q("Beed madhe gahu cha bhav", "mr")
+        self.assertEqual(r["speech_title"], "गहू · बीड")
+        self.assertIn("बीड बाजार समितीत", r["speech_reply"])
+
+    def test_okra_by_hindi_name(self):
+        self.assertEqual(self.q("भिंडी का भाव", "hi")["crop"], "Bhindi(Ladies Finger)")
+
+    def test_state_switch_by_voice(self):
+        r = self.q("Punjab mein gehu ka bhav", "hi")
+        self.assertEqual(r["state"], "Punjab"); self.assertEqual(r["record"]["modal"], 2500)
+
+    def test_board_is_filtered_to_state_and_crop(self):
+        b = self.c.get("/api/board?crop=Wheat&state=Punjab&lang=en").get_json()
+        self.assertEqual([r["market"] for r in b["rows"]], ["Ludhiana"])
+        b = self.c.get("/api/board?crop=Onion&state=Maharashtra&lang=en").get_json()
+        self.assertEqual(b["count"], 2); self.assertEqual(b["rows"][0]["market"], "Lasalgaon")
+        self.assertEqual(b["rows"][0]["modal"], 1725)
+        self.assertEqual({v["variety"]: v["modal"] for v in b["rows"][0]["varieties"]},
+                         {"Other": 1700, "Red": 1750})
+        self.assertTrue(b["fetched"])
+
+    def test_board_change_identifies_previous_record_date(self):
+        dl._HIST["Onion|Lasalgaon"] = {"2026-11-26": [1400, 2000, 1600]}
+        b = self.c.get("/api/board?crop=Onion&state=Maharashtra&lang=en").get_json()
+        lasalgaon = next(r for r in b["rows"] if r["market"] == "Lasalgaon")
+        self.assertEqual(lasalgaon["previous_date"], "2026-11-26")
+        self.assertEqual(lasalgaon["change"], 125)
+
+    def test_manual_refresh_bypasses_cache_ttl(self):
+        with patch.object(dl, "refresh_async") as refresh:
+            response = self.c.post("/api/refresh", json={"state": "Maharashtra"})
+        self.assertEqual(response.status_code, 200)
+        refresh.assert_any_call("Maharashtra", force=True)
+
+    def test_manual_refresh_rejects_unknown_state(self):
+        response = self.c.post("/api/refresh", json={"state": "Not a state"})
+        self.assertEqual(response.status_code, 400)
+
+    def test_crop_not_sold_in_that_market_offers_best_markets(self):
+        r = self.q("rice price in Lasalgaon")
+        self.assertEqual(r["type"], "compare"); self.assertTrue(r["items"])
+
+    def test_no_sample_prices_when_loading(self):
+        dl._S["Kerala"] = {"rows": [], "fetched": 0, "loading": True, "error": None, "next_try": 0}
+        self.assertEqual(self.c.get("/api/board?crop=Rice&state=Kerala").get_json()["live_status"], "loading")
+
+    def test_sale_note(self):
+        r = self.q("rice 40 quintal sale note in Pune")
+        self.assertEqual(r["type"], "confirm_note")
+        n = self.c.post("/api/note", json={**r["pending"], "lang": "en",
+                                           "commission_percent": 2.5, "transport_cost": 2000}).get_json()
+        self.assertIn("40", n["note"])
+        self.assertIn("Estimated after-cost range: ₹107200 to ₹130600", n["note"])
+
+    def test_trader_offer_check_uses_localized_digits_and_context(self):
+        result = self.q("व्यापारी १५०० बोलतोय", "mr",
+                        ctx={"crop": "Onion", "market": "Lasalgaon", "state": "Maharashtra"})
+        self.assertEqual(result["type"], "offer_check")
+        self.assertIn("₹1500", result["reply"])
+        self.assertIn("₹225", result["reply"])
+        self.assertIn("किमान ₹1400 च्या जवळ", result["reply"])
+
+    def test_trader_offer_inside_market_range_is_fair(self):
+        result = self.q("trader offering 1800", ctx={"crop": "Onion", "market": "Lasalgaon"})
+        self.assertEqual(result["type"], "offer_check")
+        self.assertIn("within today's mandi range", result["reply"])
+
+    def test_note_rejects_invalid_costs(self):
+        result = self.c.post("/api/note", json={"crop": "Rice", "market": "Pune", "qty": 2,
+                                                 "commission_percent": 101, "transport_cost": 0})
+        self.assertEqual(result.status_code, 400)
+
+    def test_marathi_tts_returns_audio_from_sarvam(self):
+        response = Mock()
+        response.status_code = 200
+        response.json.return_value = {"audios": [base64.b64encode(b"wav-data").decode("ascii")]}
+        with patch.object(app, "SARVAM_KEY", "test-key"), patch.object(app.requests, "post", return_value=response) as post:
+            result = self.c.post("/api/tts", json={"text": "सांगली बाजार समितीत भाव आहे", "lang": "mr"})
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.mimetype, "audio/wav")
+        self.assertEqual(result.data, b"wav-data")
+        self.assertEqual(post.call_args.kwargs["json"]["language_code"], "mr-IN")
+
+    def test_sarvam_tts_supports_all_added_languages(self):
+        response = Mock()
+        response.status_code = 200
+        response.json.return_value = {"audios": [base64.b64encode(b"wav-data").decode("ascii")]}
+        expected = {
+            "bn": ("bn-IN", "roopa_bn_conversational"),
+            "gu": ("gu-IN", "pooja_gu_conversational"),
+            "kn": ("kn-IN", "chaitra_kn_conversation"),
+            "pa": ("pa-IN", "anand_pa_conversation"),
+            "ta": ("ta-IN", "gokul_ta_narration"),
+            "te": ("te-IN", "kavitha_te_conversation"),
+        }
+        with patch.object(app, "SARVAM_KEY", "test-key"), patch.object(app.requests, "post", return_value=response) as post:
+            for lang, (code, speaker) in expected.items():
+                result = self.c.post("/api/tts", json={"text": "price report", "lang": lang})
+                self.assertEqual(result.status_code, 200, lang)
+                payload = post.call_args.kwargs["json"]
+                self.assertEqual(payload["language_code"], code)
+                self.assertEqual(payload["speaker"], speaker)
+
+    def test_new_languages_localize_crop_query_and_reply(self):
+        cases = {
+            "bn": ("গমের দাম", "গম"),
+            "gu": ("ઘઉંનો ભાવ", "ઘઉં"),
+            "kn": ("ಗೋಧಿ ಬೆಲೆ", "ಗೋಧಿ"),
+            "pa": ("ਕਣਕ ਦਾ ਭਾਅ", "ਕਣਕ"),
+            "ta": ("கோதுமை விலை", "கோதுமை"),
+            "te": ("గోధుమ ధర", "గోధుమ"),
+        }
+        for lang, (text, crop_label) in cases.items():
+            result = self.q(text, lang)
+            self.assertEqual(result["type"], "price", lang)
+            self.assertIn(crop_label, result["title"], lang)
+            self.assertTrue(result["reply"], lang)
+
+    def test_localized_sale_intent_and_spoken_quantities(self):
+        requests = {
+            "bn": "গম বিক্রি পঞ্চাশ কুইন্টাল",
+            "gu": "ઘઉં વેચાણ પચાસ ક્વિન્ટલ",
+            "kn": "ಗೋಧಿ ಮಾರಾಟ ಐವತ್ತು ಕ್ವಿಂಟಾಲ್",
+            "pa": "ਕਣਕ ਵੇਚੋ ਪੰਜਾਹ ਕੁਇੰਟਲ",
+            "ta": "கோதுமை விற்க ஐம்பது குவிண்டால்",
+            "te": "గోధుమ అమ్మకం యాభై క్వింటాళ్లు",
+        }
+        for lang, text in requests.items():
+            result = self.q(text, lang)
+            self.assertEqual(result["type"], "confirm_note", lang)
+            self.assertEqual(result["pending"]["qty"], 50, lang)
+
+    def test_sarvam_stt_receives_selected_indic_language(self):
+        response = Mock()
+        response.status_code = 200
+        response.json.return_value = {"transcript": "crop price", "language_code": "bn-IN"}
+        for lang in ("bn-IN", "gu-IN", "kn-IN", "pa-IN", "ta-IN", "te-IN"):
+            audio = io.BytesIO(b"wav-data")
+            with patch.object(app, "SARVAM_KEY", "test-key"), patch.object(app.requests, "post", return_value=response) as post:
+                result = self.c.post("/api/stt", data={"lang": lang, "file": (audio, "speech.wav")},
+                                     content_type="multipart/form-data")
+            self.assertEqual(result.status_code, 200)
+            self.assertEqual(post.call_args.kwargs["data"]["language_code"], lang)
+
+    def test_tts_rejects_unsupported_language(self):
+        with patch.object(app, "SARVAM_KEY", "test-key"), patch.object(app.requests, "post") as post:
+            result = self.c.post("/api/tts", json={"text": "hello", "lang": "xx"})
+        self.assertEqual(result.status_code, 400)
+        post.assert_not_called()
+
+
+class ScriptOverlapTests(unittest.TestCase):
+    def test_gujarati_groundnut_is_not_mistaken_for_moong(self):
+        with patch.object(dl, "snapshot", return_value={"rows": [
+                {"commodity": "Groundnut", "market": "Rajkot"}, {"commodity": "Green Gram (Moong)(Whole)", "market": "Rajkot"}],
+                "status": "live", "fetched": 0, "refreshing": False}):
+            self.assertEqual(dl.find_commodity("\u0aae\u0a97\u0aab\u0ab3\u0ac0\u0aa8\u0acb \u0aad\u0abe\u0ab5", "Gujarat")[0], "Groundnut")
+            self.assertEqual(dl.find_commodity("\u0aae\u0a97 \u0aad\u0abe\u0ab5", "Gujarat")[0], "Green Gram (Moong)(Whole)")
+
+
+if __name__ == "__main__":
+    unittest.main()

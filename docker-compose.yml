@@ -1,0 +1,15 @@
+services:
+  kisanly:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DATA_GOV_API_KEY=${DATA_GOV_API_KEY:-}
+      - SARVAM_API_KEY=${SARVAM_API_KEY:-}
+      - SARVAM_MODE=${SARVAM_MODE:-transcribe}
+      - DATA_GOV_RESOURCE_ID=${DATA_GOV_RESOURCE_ID:-9ef84268-d588-465a-a308-a864a43d0070}
+      - CACHE_DIR=/cache
+    volumes:
+      - kisanly_cache:/cache
+volumes:
+  kisanly_cache:

@@ -1,0 +1,347 @@
+{
+"lasalgaon": {
+"en": "Lasalgaon",
+"hi": "लासलगाँव",
+"mr": "लासलगाव"
+},
+"pimpalgaon": {
+"en": "Pimpalgaon",
+"hi": "पिंपलगाँव",
+"mr": "पिंपळगाव"
+},
+"nashik": {
+"en": "Nashik",
+"hi": "नासिक",
+"mr": "नाशिक"
+},
+"yeola": {
+"en": "Yeola",
+"hi": "येवला",
+"mr": "येवला"
+},
+"manmad": {
+"en": "Manmad",
+"hi": "मनमाड",
+"mr": "मनमाड"
+},
+"sinnar": {
+"en": "Sinnar",
+"hi": "सिन्नर",
+"mr": "सिन्नर"
+},
+"chandwad": {
+"en": "Chandwad",
+"hi": "चांदवड",
+"mr": "चांदवड"
+},
+"niphad": {
+"en": "Niphad",
+"hi": "निफाड",
+"mr": "निफाड"
+},
+"dindori": {
+"en": "Dindori",
+"hi": "दिंडोरी",
+"mr": "दिंडोरी"
+},
+"malegaon": {
+"en": "Malegaon",
+"hi": "मालेगाँव",
+"mr": "मालेगाव"
+},
+"satana": {
+"en": "Satana",
+"hi": "सटाणा",
+"mr": "सटाणा"
+},
+"nandgaon": {
+"en": "Nandgaon",
+"hi": "नांदगाँव",
+"mr": "नांदगाव"
+},
+"kalwan": {
+"en": "Kalwan",
+"hi": "कलवण",
+"mr": "कळवण"
+},
+"igatpuri": {
+"en": "Igatpuri",
+"hi": "इगतपुरी",
+"mr": "इगतपुरी"
+},
+"pune": {
+"en": "Pune",
+"hi": "पुणे",
+"mr": "पुणे"
+},
+"mumbai": {
+"en": "Mumbai",
+"hi": "मुंबई",
+"mr": "मुंबई"
+},
+"nagpur": {
+"en": "Nagpur",
+"hi": "नागपुर",
+"mr": "नागपूर"
+},
+"solapur": {
+"en": "Solapur",
+"hi": "सोलापुर",
+"mr": "सोलापूर"
+},
+"ahmednagar": {
+"en": "Ahmednagar",
+"hi": "अहमदनगर",
+"mr": "अहमदनगर"
+},
+"kolhapur": {
+"en": "Kolhapur",
+"hi": "कोल्हापुर",
+"mr": "कोल्हापूर"
+},
+"satara": {
+"en": "Satara",
+"hi": "सातारा",
+"mr": "सातारा"
+},
+"sangli": {
+"en": "Sangli",
+"hi": "सांगली",
+"mr": "सांगली"
+},
+"latur": {
+"en": "Latur",
+"hi": "लातूर",
+"mr": "लातूर"
+},
+"akola": {
+"en": "Akola",
+"hi": "अकोला",
+"mr": "अकोला"
+},
+"amravati": {
+"en": "Amravati",
+"hi": "अमरावती",
+"mr": "अमरावती"
+},
+"jalgaon": {
+"en": "Jalgaon",
+"hi": "जलगाँव",
+"mr": "जळगाव"
+},
+"dhule": {
+"en": "Dhule",
+"hi": "धुले",
+"mr": "धुळे"
+},
+"nandurbar": {
+"en": "Nandurbar",
+"hi": "नंदुरबार",
+"mr": "नंदुरबार"
+},
+"aurangabad": {
+"en": "Aurangabad",
+"hi": "औरंगाबाद",
+"mr": "औरंगाबाद"
+},
+"beed": {
+"en": "Beed",
+"hi": "बीड",
+"mr": "बीड"
+},
+"jalna": {
+"en": "Jalna",
+"hi": "जालना",
+"mr": "जालना"
+},
+"parbhani": {
+"en": "Parbhani",
+"hi": "परभणी",
+"mr": "परभणी"
+},
+"nanded": {
+"en": "Nanded",
+"hi": "नांदेड",
+"mr": "नांदेड"
+},
+"yavatmal": {
+"en": "Yavatmal",
+"hi": "यवतमाल",
+"mr": "यवतमाळ"
+},
+"wardha": {
+"en": "Wardha",
+"hi": "वर्धा",
+"mr": "वर्धा"
+},
+"chandrapur": {
+"en": "Chandrapur",
+"hi": "चंद्रपुर",
+"mr": "चंद्रपूर"
+},
+"sangamner": {
+"en": "Sangamner",
+"hi": "संगमनेर",
+"mr": "संगमनेर"
+},
+"rahuri": {
+"en": "Rahuri",
+"hi": "राहुरी",
+"mr": "राहुरी"
+},
+"shrirampur": {
+"en": "Shrirampur",
+"hi": "श्रीरामपुर",
+"mr": "श्रीरामपूर"
+},
+"kopargaon": {
+"en": "Kopargaon",
+"hi": "कोपरगाँव",
+"mr": "कोपरगाव"
+},
+"junnar": {
+"en": "Junnar",
+"hi": "जुन्नर",
+"mr": "जुन्नर"
+},
+"baramati": {
+"en": "Baramati",
+"hi": "बारामती",
+"mr": "बारामती"
+},
+"pandharpur": {
+"en": "Pandharpur",
+"hi": "पंढरपुर",
+"mr": "पंढरपूर"
+},
+"barshi": {
+"en": "Barshi",
+"hi": "बार्शी",
+"mr": "बार्शी"
+},
+"osmanabad": {
+"en": "Osmanabad",
+"hi": "उस्मानाबाद",
+"mr": "उस्मानाबाद"
+},
+"hingoli": {
+"en": "Hingoli",
+"hi": "हिंगोली",
+"mr": "हिंगोली"
+},
+"washim": {
+"en": "Washim",
+"hi": "वाशिम",
+"mr": "वाशिम"
+},
+"buldhana": {
+"en": "Buldhana",
+"hi": "बुलढाना",
+"mr": "बुलढाणा"
+},
+"gondia": {
+"en": "Gondia",
+"hi": "गोंदिया",
+"mr": "गोंदिया"
+},
+"bhandara": {
+"en": "Bhandara",
+"hi": "भंडारा",
+"mr": "भंडारा"
+},
+"indore": {
+"en": "Indore",
+"hi": "इंदौर",
+"mr": "इंदूर"
+},
+"ujjain": {
+"en": "Ujjain",
+"hi": "उज्जैन",
+"mr": "उज्जैन"
+},
+"bhopal": {
+"en": "Bhopal",
+"hi": "भोपाल",
+"mr": "भोपाळ"
+},
+"dewas": {
+"en": "Dewas",
+"hi": "देवास",
+"mr": "देवास"
+},
+"ratlam": {
+"en": "Ratlam",
+"hi": "रतलाम",
+"mr": "रतलाम"
+},
+"mandsaur": {
+"en": "Mandsaur",
+"hi": "मंदसौर",
+"mr": "मंदसौर"
+},
+"neemuch": {
+"en": "Neemuch",
+"hi": "नीमच",
+"mr": "नीमच"
+},
+"rajkot": {
+"en": "Rajkot",
+"hi": "राजकोट",
+"mr": "राजकोट"
+},
+"ahmedabad": {
+"en": "Ahmedabad",
+"hi": "अहमदाबाद",
+"mr": "अहमदाबाद"
+},
+"mahuva": {
+"en": "Mahuva",
+"hi": "महुवा",
+"mr": "महुवा"
+},
+"gondal": {
+"en": "Gondal",
+"hi": "गोंडल",
+"mr": "गोंडल"
+},
+"bengaluru": {
+"en": "Bengaluru",
+"hi": "बेंगलुरु",
+"mr": "बंगळुरू"
+},
+"hubli": {
+"en": "Hubli",
+"hi": "हुबली",
+"mr": "हुबळी"
+},
+"belgaum": {
+"en": "Belgaum",
+"hi": "बेलगाम",
+"mr": "बेळगाव"
+},
+"jaipur": {
+"en": "Jaipur",
+"hi": "जयपुर",
+"mr": "जयपूर"
+},
+"kota": {
+"en": "Kota",
+"hi": "कोटा",
+"mr": "कोटा"
+},
+"lucknow": {
+"en": "Lucknow",
+"hi": "लखनऊ",
+"mr": "लखनौ"
+},
+"agra": {
+"en": "Agra",
+"hi": "आगरा",
+"mr": "आग्रा"
+},
+"kanpur": {
+"en": "Kanpur",
+"hi": "कानपुर",
+"mr": "कानपूर"
+}
+}

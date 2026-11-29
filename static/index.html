@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="mr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0E4A2F">
+<title>Kisanly</title>
+<style>
+:root{--bg:#F2F7F3;--surface:#FFFFFF;--line:#D9E6DC;--ink:#14241B;--mute:#586B5F;--pri:#1D7A4B;--pri-d:#0E4A2F;--pri-t:#E4F2E8;--onpri:#FFFFFF;--acc:#9A6B00;--acc-t:#FFF1CC;--up:#15803D;--up-t:#DDF3E4;--down:#B93A2B;--down-t:#FBE4E0;--rec:#C2410C;--shadow:0 1px 2px rgba(15,61,42,.06),0 8px 20px rgba(15,61,42,.06);
+--leaf:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2C7 6 5 10 5 14a7 7 0 0 0 14 0c0-4-2-8-7-12z'/%3E%3C/svg%3E");
+--ico-vol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z'/%3E%3C/svg%3E");
+--ico-stop:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6h12v12H6z'/%3E%3C/svg%3E")}
+@media (prefers-color-scheme:dark){:root{--bg:#0D1812;--surface:#15251C;--line:#27402F;--ink:#E7F2EA;--mute:#9DB5A5;--pri:#4FBF86;--pri-d:#0A2A1B;--pri-t:#1B3326;--onpri:#06210F;--acc:#E3B341;--acc-t:#3A2F0E;--up:#5FD08E;--up-t:#143623;--down:#FF8F7F;--down-t:#3C1B16;--rec:#FF8A5B;--shadow:none}}
+*{box-sizing:border-box}
+html{font-size:17px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Noto Sans",sans-serif;line-height:1.5;padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.top{background:var(--pri-d);color:#fff;padding-top:env(safe-area-inset-top)}
+.bar{display:flex;flex-direction:column;gap:12px;padding-top:14px;padding-bottom:14px}
+.logo{display:flex;align-items:center;gap:10px}
+.mark{width:34px;height:34px;color:#7FD6A5;flex:none}
+h1{margin:0;font-size:1.4rem;line-height:1.2;font-weight:700}
+h1 small{display:block;font-size:.8rem;font-weight:400;opacity:.8}
+.langs{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.langs::-webkit-scrollbar{display:none}
+.langs button{flex:none;min-height:40px;padding:6px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:inherit;font-size:.92rem;cursor:pointer}
+.langs button[aria-pressed=true]{background:#fff;color:var(--pri-d);border-color:#fff;font-weight:700}
+.hero{margin-top:16px;padding:24px 16px 16px;background:linear-gradient(180deg,var(--pri-t),var(--surface));border:1px solid var(--line);border-radius:22px;text-align:center;box-shadow:var(--shadow)}
+#mic{width:112px;height:112px;border-radius:50%;border:0;background:var(--pri);color:var(--onpri);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0 auto;cursor:pointer;font:inherit;font-weight:700;box-shadow:0 10px 24px rgba(29,122,75,.35);transition:transform .15s}
+#mic:active{transform:scale(.96)}
+.micico{width:40px;height:40px}#mic .tx{font-size:.95rem}
+#mic.on{background:var(--rec);animation:pulse 1.3s infinite}
+#mic.think{background:var(--mute);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(194,65,12,.45)}70%{box-shadow:0 0 0 26px rgba(194,65,12,0)}100%{box-shadow:0 0 0 0 rgba(194,65,12,0)}}
+@media (prefers-reduced-motion:reduce){#mic.on{animation:none;outline:5px solid var(--acc)}.track{animation:none!important}.ticker{overflow-x:auto}}
+:is(#mic,button,input,select,summary):focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+#heard{min-height:0;margin-top:12px;font-size:1.05rem;font-weight:600}
+.ex{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;color:var(--mute);font-size:.92rem;text-align:left}
+.spk{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--pri);display:grid;place-items:center;cursor:pointer;padding:0}
+.spk svg{width:22px;height:22px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.filters #more[hidden]+*{display:none}
+select{font:inherit;min-height:48px;padding:10px 38px 10px 14px;border-radius:12px;border:1px solid var(--line);color:var(--ink);width:100%;appearance:none;-webkit-appearance:none;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23788A7F' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center/12px}
+.tiles{display:flex;gap:8px;overflow-x:auto;padding:14px 0 6px;scrollbar-width:thin}
+.tile{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px 8px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:600;font-size:.95rem;cursor:pointer;white-space:nowrap}
+.tile .e{width:17px;height:17px;flex:none;background:var(--pri);-webkit-mask:var(--leaf) center/contain no-repeat;mask:var(--leaf) center/contain no-repeat}
+.tile[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
+.tile[aria-pressed=true] .e{background:var(--onpri)}
+.tile .emoji{display:none}.tile-icon{font-size:1.15rem;line-height:1}
+.tile[aria-pressed=true] .tile-icon{filter:none}
+.tile .e{display:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:16px;box-shadow:var(--shadow)}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:99px;font-size:.78rem;font-weight:600;color:var(--pri);background:var(--pri-t)}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--pri)}
+.ttl{font-size:1.05rem;font-weight:600;color:var(--mute);margin-top:10px}
+.big{font-size:3.1rem;font-weight:800;line-height:1.1;color:var(--pri);letter-spacing:-.5px}
+.unit{color:var(--mute);font-size:.9rem;margin-bottom:4px}
+.reply{font-size:1.02rem;line-height:1.65;margin-top:10px}
+.varieties{color:var(--mute);font-size:.86rem;margin-top:8px}
+.costs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.costs label{font-size:.86rem;font-weight:700}
+.costs input{width:100%;min-height:48px;margin-top:4px;padding:8px 10px;font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.spark{width:100%;height:48px;margin-top:8px;color:var(--pri)}
+.speech-controls{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.replay,.stop-voice{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1;min-width:140px;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--pri);background:transparent;color:var(--pri);font:inherit;font-weight:600;cursor:pointer}
+.replay::before,.stop-voice::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:var(--ico-vol) center/contain no-repeat;mask:var(--ico-vol) center/contain no-repeat}
+.stop-voice{border-color:var(--line);color:var(--mute)}
+.stop-voice::before{-webkit-mask-image:var(--ico-stop);mask-image:var(--ico-stop)}
+.row2{display:flex;gap:10px;margin-top:14px}
+.row2 button{flex:1;min-height:52px;border-radius:12px;border:0;background:var(--pri);color:var(--onpri);font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer}
+.row2 .no{background:transparent;color:var(--ink);border:1px solid var(--line)}
+a.wa{display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:12px;border-radius:12px;background:var(--pri);color:var(--onpri);font-weight:700;text-decoration:none}
+pre{white-space:pre-wrap;font:inherit;background:var(--bg);padding:14px;border-radius:12px;line-height:1.65;border:1px solid var(--line)}
+.bhead{margin:28px 0 4px}.bhead h2{margin:0;font-size:1.15rem}
+.bhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#refresh{min-height:44px;padding:8px 14px;border:0;border-radius:12px;background:var(--pri);color:var(--onpri);font:inherit;font-weight:700;cursor:pointer}
+#refresh:disabled{opacity:.65;cursor:wait}
+#refresh-status{min-height:0;margin:4px 0;color:var(--mute);font-size:.88rem}
+.meta{color:var(--mute);font-size:.88rem;margin:4px 0 10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.meta div{width:100%;background:var(--acc-t);color:var(--ink);padding:10px 12px;border-radius:10px}
+.meta .stale-notice{border-left:5px solid var(--acc);font-weight:700}
+.ticker{overflow:hidden;white-space:nowrap;background:var(--pri-t);color:var(--pri);border-radius:10px;margin-bottom:6px;font-size:.9rem}
+.track{display:inline-block;padding:8px 0;animation:slide 50s linear infinite}.track span{margin:0 18px}.track b{color:var(--ink)}
+@keyframes slide{to{transform:translateX(-50%)}}
+.brow{display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:8px;color:var(--ink);font:inherit;cursor:pointer;min-height:68px}
+.brow:hover{border-color:var(--pri)}
+.nm{font-weight:700;font-size:1.05rem}.pr{font-size:1.4rem;font-weight:800;text-align:right;color:var(--pri)}
+.ds{color:var(--mute);font-size:.82rem;line-height:1.35}
+.chg{display:inline-block;padding:2px 9px;border-radius:8px;font-size:.78rem;font-weight:600;white-space:nowrap}
+.up{background:var(--up-t);color:var(--up)}.down{background:var(--down-t);color:var(--down)}.flat{background:var(--pri-t);color:var(--mute)}
+.best{margin-left:8px;font-size:.7rem;font-weight:700;background:var(--acc-t);color:var(--acc);border-radius:6px;padding:2px 8px;vertical-align:middle}
+details{margin-top:26px;border-top:1px solid var(--line);padding-top:4px}
+summary{cursor:pointer;color:var(--mute);padding:12px 0;font-weight:600}
+#typed{display:flex;gap:8px;padding-bottom:8px}
+#typed input{flex:1;min-width:0;min-height:48px;padding:10px 14px;font:inherit;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+#typed button{flex:none;min-height:48px;padding:0 20px;font:inherit;font-weight:700;border-radius:12px;border:0;background:var(--pri);color:var(--onpri)}
+main{padding-bottom:56px}
+[hidden]{display:none!important}
+@media (min-width:820px){html{font-size:18px}#mic{width:124px;height:124px}.hero{padding:28px 24px 20px}}
+</style></head><body>
+<header class="top"><div class="wrap bar">
+ <div class="logo"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C9 8 6 14 6 19a10 10 0 0 0 20 0C26 14 23 8 16 3z" fill="currentColor"/><path d="M16 11v16" stroke="#0E4A2F" stroke-width="2" stroke-linecap="round" opacity=".55"/></svg><h1 id="brand"></h1></div>
+ <div class="langs" id="langs" role="group" aria-label="Language"></div>
+</div></header>
+<main class="wrap">
+ <section class="hero">
+  <button id="mic" aria-label="mic"><svg class="micico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg><span class="tx" id="mtx"></span></button>
+  <div id="heard" aria-live="polite"></div>
+  <div class="ex"><button class="spk" id="spkex" aria-label="Play example"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg></button><span id="ex"></span></div>
+ </section>
+ <div id="out"></div>
+ <section class="filters"><select id="state" aria-label="State"></select><select id="more" aria-label="Crop" hidden></select></section>
+ <div class="tiles" id="tiles" role="group" aria-label="Crop"></div>
+ <div class="bhead"><h2 id="btitle"></h2><button id="refresh" type="button"></button></div>
+ <div id="refresh-status" aria-live="polite"></div>
+ <div class="meta" id="meta"></div>
+ <div class="ticker" aria-hidden="true"><div class="track" id="track"></div></div>
+ <div id="board"></div>
+ <details><summary id="tsum"></summary><form id="typed"><input id="txt"><button id="askbtn"></button></form></details>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let META={states:[],commodities:[],status:'loading'},metaRequest=0,metaTry=0;
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const EMO={onion:'🧅',tomato:'🍅',potato:'🥔',wheat:'🌾',rice:'🍚',paddy:'🌾',soybean:'🌿',cotton:'☁️',maize:'🌽',groundnut:'🥜',garlic:'🧄',chilli:'🌶️',banana:'🍌',apple:'🍎',mango:'🥭',grapes:'🍇',orange:'🍊',lemon:'🍋',carrot:'🥕',brinjal:'🍆',cabbage:'🥬',cauliflower:'🥦',coconut:'🥥',ginger:'🫚',peas:'🫛',chickpea:'🫘',pomegranate:'🍎',sugarcane:'🎋'};
+const REFRESH_TEXT={
+ mr:{button:'नवीन भाव तपासा',working:'नवीन भाव तपासत आहे… थोडा वेळ लागू शकतो.',done:'तपासणी पूर्ण. सध्या उपलब्ध नवीनतम भाव दाखवत आहोत.',failed:'अपडेट तपासता आले नाहीत. शेवटचा उपलब्ध भाव दाखवत आहोत; विक्रीपूर्वी बाजारात खात्री करा.',slow:'तपासणी अजून सुरू आहे. कृपया थोड्या वेळाने पुन्हा प्रयत्न करा.'},
+ hi:{button:'नए भाव जाँचें',working:'नए भाव जाँचे जा रहे हैं… थोड़ा समय लग सकता है।',done:'जाँच पूरी। अभी उपलब्ध नवीनतम भाव दिखा रहे हैं।',failed:'अपडेट नहीं जाँच पाए। आखिरी उपलब्ध भाव दिखा रहे हैं; बेचने से पहले मंडी में पुष्टि करें।',slow:'जाँच अभी जारी है। कृपया थोड़ी देर बाद फिर कोशिश करें।'},
+ bn:{button:'নতুন দর দেখুন',working:'নতুন দর দেখা হচ্ছে… একটু সময় লাগতে পারে।',done:'পরীক্ষা শেষ। এখন সর্বশেষ উপলব্ধ দর দেখানো হচ্ছে।',failed:'আপডেট দেখা যায়নি। সর্বশেষ উপলব্ধ দর দেখানো হচ্ছে; বিক্রির আগে বাজারে যাচাই করুন।',slow:'এখনও পরীক্ষা চলছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।'},
+ gu:{button:'નવો ભાવ તપાસો',working:'નવા ભાવ તપાસી રહ્યા છીએ… થોડો સમય લાગી શકે.',done:'તપાસ પૂરી. હાલમાં ઉપલબ્ધ નવીનતમ ભાવ બતાવીએ છીએ.',failed:'અપડેટ તપાસી શકાયા નથી. છેલ્લો ઉપલબ્ધ ભાવ બતાવીએ છીએ; વેચતાં પહેલાં બજારમાં ખાતરી કરો.',slow:'તપાસ હજી ચાલુ છે. થોડી વાર પછી ફરી પ્રયાસ કરો.'},
+ kn:{button:'ಹೊಸ ಬೆಲೆ ಪರಿಶೀಲಿಸಿ',working:'ಹೊಸ ಬೆಲೆ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ… ಸ್ವಲ್ಪ ಸಮಯ ಬೇಕಾಗಬಹುದು.',done:'ಪರಿಶೀಲನೆ ಮುಗಿದಿದೆ. ಈಗ ಲಭ್ಯವಿರುವ ಇತ್ತೀಚಿನ ಬೆಲೆ ತೋರಿಸುತ್ತಿದ್ದೇವೆ.',failed:'ನವೀಕರಣ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ. ಕೊನೆಯ ಲಭ್ಯ ಬೆಲೆ ತೋರಿಸುತ್ತಿದ್ದೇವೆ; ಮಾರುವ ಮೊದಲು ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.',slow:'ಪರಿಶೀಲನೆ ಇನ್ನೂ ನಡೆಯುತ್ತಿದೆ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.'},
+ pa:{button:'ਨਵਾਂ ਭਾਅ ਜਾਂਚੋ',working:'ਨਵਾਂ ਭਾਅ ਜਾਂਚ ਰਹੇ ਹਾਂ… ਕੁਝ ਸਮਾਂ ਲੱਗ ਸਕਦਾ ਹੈ।',done:'ਜਾਂਚ ਪੂਰੀ। ਹੁਣ ਉਪਲਬਧ ਸਭ ਤੋਂ ਨਵਾਂ ਭਾਅ ਦਿਖਾ ਰਹੇ ਹਾਂ।',failed:'ਅੱਪਡੇਟ ਨਹੀਂ ਜਾਂਚ ਸਕੇ। ਆਖਰੀ ਉਪਲਬਧ ਭਾਅ ਦਿਖਾ ਰਹੇ ਹਾਂ; ਵੇਚਣ ਤੋਂ ਪਹਿਲਾਂ ਮੰਡੀ ਤੋਂ ਪੁਸ਼ਟੀ ਕਰੋ।',slow:'ਜਾਂਚ ਹਾਲੇ ਜਾਰੀ ਹੈ। ਕੁਝ ਦੇਰ ਬਾਅਦ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।'},
+ ta:{button:'புதிய விலையைச் சரிபார்க்கவும்',working:'புதிய விலையைச் சரிபார்க்கிறோம்… சிறிது நேரம் ஆகலாம்.',done:'சரிபார்ப்பு முடிந்தது. கிடைக்கும் சமீபத்திய விலையைக் காட்டுகிறோம்.',failed:'புதுப்பிப்பைச் சரிபார்க்க முடியவில்லை. கடைசியாகக் கிடைத்த விலையைக் காட்டுகிறோம்; விற்கும் முன் சந்தையில் உறுதிசெய்யவும்.',slow:'சரிபார்ப்பு இன்னும் நடக்கிறது. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.'},
+ te:{button:'కొత్త ధరలను తనిఖీ చేయండి',working:'కొత్త ధరలను తనిఖీ చేస్తున్నాం… కొంత సమయం పట్టవచ్చు.',done:'తనిఖీ పూర్తయింది. ప్రస్తుతం అందుబాటులో ఉన్న తాజా ధరలను చూపిస్తున్నాం.',failed:'అప్‌డేట్‌లను తనిఖీ చేయలేకపోయాం. చివరిగా అందుబాటులో ఉన్న ధరలను చూపిస్తున్నాం; అమ్మే ముందు మార్కెట్‌లో నిర్ధారించండి.',slow:'తనిఖీ ఇంకా కొనసాగుతోంది. కొంతసేపటి తర్వాత మళ్లీ ప్రయత్నించండి.'},
+ en:{button:'Check for updated prices',working:'Checking for updated prices… this may take a little while.',done:'Check complete. Showing the latest prices currently available.',failed:'Could not check for updates. Showing the last available prices; confirm at the mandi before selling.',slow:'The check is still running. Please try again in a little while.'}
+};
+const MSG={
+mr:{brand:'किसानली',tag:'बोला, भाव ऐका',tap:'बोला',stop:'थांबवा',listen:'ऐकत आहे… बोला',think:'थांबा…',ex:'असे विचारा: "आज लासलगावमध्ये कांद्याचा भाव काय आहे?"',noise:'आवाज नीट आला नाही. पुन्हा बोला.',deny:'माइकची परवानगी द्या.',net:'काहीतरी चुकले. पुन्हा बोला.',yes:'हो',no:'नाही',wa:'WhatsApp वर पाठवा',board:'आजचे बाजारभाव',best:'सर्वात जास्त',empty:'या पिकाचा भाव आत्ता मिळाला नाही.',live:'आजची लाईव्ह मंडी माहिती',liveTimeout:'लाईव्ह बाजारसेवेकडून उत्तर मिळाले नाही; सध्या भाव दाखवता येत नाही.',liveUnavailable:'लाईव्ह बाजारसेवा सध्या उपलब्ध नाही.',liveNotConfigured:'DATA_GOV_API_KEY सेट नाही. लाईव्ह भावांसाठी .env तपासा.',liveNoRecords:'या राज्यात या पिकाची लाईव्ह नोंद मिळाली नाही.',since:'आधीपेक्षा',vs:'सरासरीपेक्षा',avg:'सरासरी',replay:'पुन्हा ऐका',stopVoice:'आवाज थांबवा',type:'टाइप करा',ph:'इथे लिहा',ask:'विचारा',novoice:'आवाज उपलब्ध नाही. पुन्हा प्रयत्न करा.',tapReplay:'आवाज ऐकण्यासाठी पुन्हा दाबा.',nochg:'नवीन',more:'दुसरे पीक निवडा',loading:'लाईव्ह मंडी माहिती लोड होत आहे… पहिल्यांदा १-२ मिनिटे लागू शकतात.',liveKey:'API key स्वीकारली गेली नाही. .env तपासा.',heard:'तुम्ही म्हणालात',currency:'रुपये'},
+hi:{brand:'किसानली',tag:'बोलो, भाव सुनो',tap:'बोलें',stop:'रुकें',listen:'सुन रहा हूँ… बोलिए',think:'रुकिए…',ex:'ऐसे पूछें: "आज लासलगाँव में प्याज का भाव क्या है?"',noise:'आवाज़ ठीक से नहीं आई। दोबारा बोलिए।',deny:'माइक की अनुमति दें.',net:'कुछ गड़बड़ हो गई। दोबारा बोलिए.',yes:'हाँ',no:'नहीं',wa:'WhatsApp पर भेजें',board:'आज के मंडी भाव',best:'सबसे ऊँचा',empty:'इस फसल का लाइव भाव अभी नहीं मिला।',live:'आज की लाइव मंडी जानकारी',liveTimeout:'लाइव मंडी सेवा से जवाब नहीं मिला; अभी भाव नहीं दिखाया जा सकता.',liveUnavailable:'लाइव मंडी सेवा अभी उपलब्ध नहीं है.',liveNotConfigured:'DATA_GOV_API_KEY सेट नहीं है। लाइव भाव के लिए .env जाँचें.',liveNoRecords:'इस राज्य में इस फसल का लाइव रिकॉर्ड नहीं मिला.',since:'पहले से',vs:'औसत से',avg:'औसत',replay:'फिर से सुनें',stopVoice:'आवाज़ रोकें',type:'टाइप करें',ph:'यहाँ लिखें',ask:'पूछें',novoice:'आवाज़ अभी उपलब्ध नहीं है। फिर से कोशिश करें.',tapReplay:'आवाज़ सुनने के लिए फिर से दबाएँ.',nochg:'नया',more:'दूसरी फसल चुनें',loading:'लाइव मंडी डेटा लोड हो रहा है… पहली बार 1-2 मिनट लग सकते हैं.',liveKey:'API key स्वीकार नहीं हुई। .env जाँचें.',heard:'आपने कहा',currency:'रुपये'},
+en:{brand:'Kisanly',tag:'Speak, hear the price',tap:'Speak',stop:'Stop',listen:'Listening… speak now',think:'Please wait…',ex:'Ask: "What is the onion price in Lasalgaon today?"',noise:"I couldn't hear that clearly. Please try again.",deny:'Please allow the microphone.',net:'Something went wrong. Please try again.',yes:'Yes',no:'No',wa:'Share on WhatsApp',board:"Today's mandi prices",best:'Top',empty:'No live price for this crop right now.',live:'Today’s live mandi data',liveTimeout:'The live mandi service did not respond; no price is being shown.',liveUnavailable:'The live mandi service is currently unavailable.',liveNotConfigured:'DATA_GOV_API_KEY is not set. Check .env for live prices.',liveNoRecords:'No live record for this crop in this state.',since:'vs before',vs:'vs avg',avg:'Avg',replay:'Play again',stopVoice:'Stop voice',type:'Type instead',ph:'Type here',ask:'Ask',novoice:'Speech is unavailable right now. Please try again.',tapReplay:'Tap again to hear the audio.',nochg:'new',more:'Other crops',loading:'Loading live mandi data… the first time can take 1-2 minutes.',liveKey:'The API key was not accepted. Check .env.',heard:'You said',currency:'rupees'},
+bn:{brand:'কিসানলি',tag:'বলুন, বাজারদর শুনুন',tap:'বলুন',stop:'থামুন',listen:'শুনছি… বলুন',think:'একটু অপেক্ষা করুন…',ex:'জিজ্ঞাসা করুন: "আজ লাসলগাঁওয়ে পেঁয়াজের দাম কত?"',noise:'শুনতে পাইনি। আবার বলুন।',deny:'মাইক্রোফোনের অনুমতি দিন।',net:'কিছু সমস্যা হয়েছে। আবার চেষ্টা করুন।',yes:'হ্যাঁ',no:'না',wa:'WhatsApp-এ পাঠান',board:'আজকের বাজারদর',best:'সর্বোচ্চ',empty:'এখন এই ফসলের লাইভ দাম নেই।',live:'আজকের লাইভ বাজারের তথ্য',liveTimeout:'লাইভ বাজার পরিষেবা উত্তর দেয়নি; এখন দাম দেখানো যাচ্ছে না।',liveUnavailable:'লাইভ বাজার পরিষেবা এখন উপলব্ধ নয়।',liveNotConfigured:'লাইভ দামের জন্য .env-এ DATA_GOV_API_KEY সেট করুন।',liveNoRecords:'এই রাজ্যে এই ফসলের লাইভ তথ্য নেই।',since:'আগের তুলনায়',vs:'গড়ের তুলনায়',avg:'গড়',replay:'আবার শুনুন',stopVoice:'কথা থামান',type:'লিখুন',ph:'এখানে লিখুন',ask:'জিজ্ঞাসা',novoice:'এখন কথা শোনা যাচ্ছে না। আবার চেষ্টা করুন।',tapReplay:'অডিও শুনতে আবার চাপুন।',nochg:'নতুন',more:'অন্য ফসল',loading:'লাইভ বাজারের তথ্য লোড হচ্ছে… প্রথমবার ১-২ মিনিট লাগতে পারে।',liveKey:'API key গ্রহণ করা হয়নি। .env পরীক্ষা করুন।',heard:'আপনি বলেছেন',currency:'টাকা'},
+gu:{brand:'કિસાનલી',tag:'બોલો, બજારભાવ સાંભળો',tap:'બોલો',stop:'રોકો',listen:'સાંભળું છું… બોલો',think:'થોડી રાહ જુઓ…',ex:'પૂછો: "આજે લાસલગાંવમાં ડુંગળીનો ભાવ કેટલો છે?"',noise:'બરાબર સંભળાયું નહીં. ફરીથી બોલો.',deny:'માઇક્રોફોનની પરવાનગી આપો.',net:'કંઈક ખોટું થયું. ફરી પ્રયાસ કરો.',yes:'હા',no:'ના',wa:'WhatsApp પર મોકલો',board:'આજના બજારભાવ',best:'સૌથી વધુ',empty:'આ પાકનો લાઇવ ભાવ અત્યારે નથી.',live:'આજની લાઇવ બજાર માહિતી',liveTimeout:'લાઇવ બજાર સેવાએ જવાબ આપ્યો નથી; અત્યારે ભાવ બતાવી શકાતો નથી.',liveUnavailable:'લાઇવ બજાર સેવા અત્યારે ઉપલબ્ધ નથી.',liveNotConfigured:'લાઇવ ભાવ માટે .env માં DATA_GOV_API_KEY સેટ કરો.',liveNoRecords:'આ રાજ્યમાં આ પાકનો લાઇવ રેકોર્ડ નથી.',since:'પહેલાંથી',vs:'સરેરાશથી',avg:'સરેરાશ',replay:'ફરી સાંભળો',stopVoice:'અવાજ બંધ કરો',type:'લખો',ph:'અહીં લખો',ask:'પૂછો',novoice:'અત્યારે અવાજ ઉપલબ્ધ નથી. ફરી પ્રયાસ કરો.',tapReplay:'ઓડિયો સાંભળવા ફરી દબાવો.',nochg:'નવું',more:'બીજો પાક',loading:'લાઇવ બજાર માહિતી લોડ થાય છે… પહેલી વાર ૧-૨ મિનિટ લાગી શકે.',liveKey:'API key સ્વીકારાઈ નથી. .env તપાસો.',heard:'તમે કહ્યું',currency:'રૂપિયા'},
+kn:{brand:'ಕಿಸಾನ್ಲಿ',tag:'ಹೇಳಿ, ಮಾರುಕಟ್ಟೆ ಬೆಲೆ ಕೇಳಿ',tap:'ಹೇಳಿ',stop:'ನಿಲ್ಲಿಸಿ',listen:'ಕೇಳುತ್ತಿದ್ದೇನೆ… ಹೇಳಿ',think:'ದಯವಿಟ್ಟು ಕಾಯಿರಿ…',ex:'ಕೇಳಿ: "ಇಂದು ಲಾಸಲ್ಗಾಂವ್‌ನಲ್ಲಿ ಈರುಳ್ಳಿ ಬೆಲೆ ಎಷ್ಟು?"',noise:'ಸರಿಯಾಗಿ ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಹೇಳಿ.',deny:'ಮೈಕ್ರೊಫೋನ್ ಅನುಮತಿ ನೀಡಿ.',net:'ಏನೋ ತಪ್ಪಾಗಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',yes:'ಹೌದು',no:'ಇಲ್ಲ',wa:'WhatsAppಗೆ ಕಳುಹಿಸಿ',board:'ಇಂದಿನ ಮಾರುಕಟ್ಟೆ ಬೆಲೆಗಳು',best:'ಅತಿ ಹೆಚ್ಚು',empty:'ಈ ಬೆಳೆಗೆ ಈಗ ಲೈವ್ ಬೆಲೆ ಇಲ್ಲ.',live:'ಇಂದಿನ ಲೈವ್ ಮಾರುಕಟ್ಟೆ ಮಾಹಿತಿ',liveTimeout:'ಲೈವ್ ಮಾರುಕಟ್ಟೆ ಸೇವೆಯಿಂದ ಉತ್ತರ ಬಂದಿಲ್ಲ; ಈಗ ಬೆಲೆ ತೋರಿಸಲಾಗುತ್ತಿಲ್ಲ.',liveUnavailable:'ಲೈವ್ ಮಾರುಕಟ್ಟೆ ಸೇವೆ ಈಗ ಲಭ್ಯವಿಲ್ಲ.',liveNotConfigured:'ಲೈವ್ ಬೆಲೆಗಾಗಿ .env ನಲ್ಲಿ DATA_GOV_API_KEY ಹೊಂದಿಸಿ.',liveNoRecords:'ಈ ರಾಜ್ಯದಲ್ಲಿ ಈ ಬೆಳೆಗೆ ಲೈವ್ ದಾಖಲೆ ಇಲ್ಲ.',since:'ಹಿಂದಿನದರಿಂದ',vs:'ಸರಾಸರಿಗಿಂತ',avg:'ಸರಾಸರಿ',replay:'ಮತ್ತೆ ಕೇಳಿ',stopVoice:'ಧ್ವನಿ ನಿಲ್ಲಿಸಿ',type:'ಟೈಪ್ ಮಾಡಿ',ph:'ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ',ask:'ಕೇಳಿ',novoice:'ಈಗ ಧ್ವನಿ ಲಭ್ಯವಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',tapReplay:'ಆಡಿಯೋ ಕೇಳಲು ಮತ್ತೆ ಒತ್ತಿ.',nochg:'ಹೊಸದು',more:'ಇತರ ಬೆಳೆಗಳು',loading:'ಲೈವ್ ಮಾರುಕಟ್ಟೆ ಮಾಹಿತಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ… ಮೊದಲ ಬಾರಿ ೧-೨ ನಿಮಿಷ ಬೇಕಾಗಬಹುದು.',liveKey:'API key ಸ್ವೀಕರಿಸಲಿಲ್ಲ. .env ಪರಿಶೀಲಿಸಿ.',heard:'ನೀವು ಹೇಳಿದ್ದು',currency:'ರೂಪಾಯಿ'},
+pa:{brand:'ਕਿਸਾਨਲੀ',tag:'ਬੋਲੋ, ਮੰਡੀ ਭਾਅ ਸੁਣੋ',tap:'ਬੋਲੋ',stop:'ਰੋਕੋ',listen:'ਸੁਣ ਰਿਹਾ ਹਾਂ… ਬੋਲੋ',think:'ਉਡੀਕ ਕਰੋ…',ex:'ਪੁੱਛੋ: "ਅੱਜ ਲਾਸਲਗਾਓਂ ਵਿੱਚ ਪਿਆਜ਼ ਦਾ ਭਾਅ ਕੀ ਹੈ?"',noise:'ਸਾਫ਼ ਸੁਣਿਆ ਨਹੀਂ। ਦੁਬਾਰਾ ਬੋਲੋ।',deny:'ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ।',net:'ਕੁਝ ਗਲਤ ਹੋਇਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',yes:'ਹਾਂ',no:'ਨਹੀਂ',wa:'WhatsApp ਉੱਤੇ ਭੇਜੋ',board:'ਅੱਜ ਦੇ ਮੰਡੀ ਭਾਅ',best:'ਸਭ ਤੋਂ ਵੱਧ',empty:'ਇਸ ਫ਼ਸਲ ਦਾ ਲਾਈਵ ਭਾਅ ਹੁਣ ਨਹੀਂ ਹੈ।',live:'ਅੱਜ ਦੀ ਲਾਈਵ ਮੰਡੀ ਜਾਣਕਾਰੀ',liveTimeout:'ਲਾਈਵ ਮੰਡੀ ਸੇਵਾ ਨੇ ਜਵਾਬ ਨਹੀਂ ਦਿੱਤਾ; ਹੁਣ ਭਾਅ ਨਹੀਂ ਦਿਖਾਇਆ ਜਾ ਸਕਦਾ।',liveUnavailable:'ਲਾਈਵ ਮੰਡੀ ਸੇਵਾ ਇਸ ਵੇਲੇ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।',liveNotConfigured:'ਲਾਈਵ ਭਾਅ ਲਈ .env ਵਿੱਚ DATA_GOV_API_KEY ਸੈੱਟ ਕਰੋ।',liveNoRecords:'ਇਸ ਰਾਜ ਵਿੱਚ ਇਸ ਫ਼ਸਲ ਦਾ ਲਾਈਵ ਰਿਕਾਰਡ ਨਹੀਂ ਹੈ।',since:'ਪਹਿਲਾਂ ਨਾਲੋਂ',vs:'ਔਸਤ ਨਾਲੋਂ',avg:'ਔਸਤ',replay:'ਦੁਬਾਰਾ ਸੁਣੋ',stopVoice:'ਆਵਾਜ਼ ਰੋਕੋ',type:'ਲਿਖੋ',ph:'ਇੱਥੇ ਲਿਖੋ',ask:'ਪੁੱਛੋ',novoice:'ਹੁਣ ਆਵਾਜ਼ ਉਪਲਬਧ ਨਹੀਂ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',tapReplay:'ਆਡੀਓ ਸੁਣਨ ਲਈ ਦੁਬਾਰਾ ਦਬਾਓ।',nochg:'ਨਵਾਂ',more:'ਹੋਰ ਫ਼ਸਲਾਂ',loading:'ਲਾਈਵ ਮੰਡੀ ਜਾਣਕਾਰੀ ਲੋਡ ਹੋ ਰਹੀ ਹੈ… ਪਹਿਲੀ ਵਾਰ ੧-੨ ਮਿੰਟ ਲੱਗ ਸਕਦੇ ਹਨ।',liveKey:'API key ਸਵੀਕਾਰ ਨਹੀਂ ਹੋਈ। .env ਵੇਖੋ।',heard:'ਤੁਸੀਂ ਕਿਹਾ',currency:'ਰੁਪਏ'},
+ta:{brand:'கிசான்லி',tag:'பேசுங்கள், சந்தை விலையைக் கேளுங்கள்',tap:'பேசுங்கள்',stop:'நிறுத்து',listen:'கேட்கிறேன்… பேசுங்கள்',think:'சற்று காத்திருங்கள்…',ex:'கேளுங்கள்: "இன்று லாசல்காவ்னில் வெங்காயம் விலை என்ன?"',noise:'தெளிவாகக் கேட்கவில்லை. மீண்டும் பேசுங்கள்.',deny:'மைக்ரோஃபோன் அனுமதி வழங்குங்கள்.',net:'ஏதோ தவறு. மீண்டும் முயற்சிக்கவும்.',yes:'ஆம்',no:'இல்லை',wa:'WhatsApp-இல் பகிரவும்',board:'இன்றைய சந்தை விலைகள்',best:'அதிகம்',empty:'இந்தப் பயிருக்கு இப்போது நேரடி விலை இல்லை.',live:'இன்றைய நேரடி சந்தைத் தகவல்',liveTimeout:'நேரடி சந்தைச் சேவை பதிலளிக்கவில்லை; இப்போது விலையைக் காட்ட முடியாது.',liveUnavailable:'நேரடி சந்தைச் சேவை இப்போது கிடைக்கவில்லை.',liveNotConfigured:'நேரடி விலைக்கு .env-இல் DATA_GOV_API_KEY அமைக்கவும்.',liveNoRecords:'இந்த மாநிலத்தில் இந்தப் பயிருக்கு நேரடிப் பதிவு இல்லை.',since:'முந்தையதை விட',vs:'சராசரியுடன்',avg:'சராசரி',replay:'மீண்டும் கேளுங்கள்',stopVoice:'குரலை நிறுத்து',type:'தட்டச்சு செய்யுங்கள்',ph:'இங்கே தட்டச்சு செய்யுங்கள்',ask:'கேளுங்கள்',novoice:'இப்போது குரல் வசதி இல்லை. மீண்டும் முயற்சிக்கவும்.',tapReplay:'ஒலியைக் கேட்க மீண்டும் அழுத்தவும்.',nochg:'புதியது',more:'மற்ற பயிர்கள்',loading:'நேரடி சந்தைத் தகவல் ஏற்றப்படுகிறது… முதல் முறை 1-2 நிமிடங்கள் ஆகலாம்.',liveKey:'API key ஏற்கப்படவில்லை. .env-ஐச் சரிபார்க்கவும்.',heard:'நீங்கள் சொன்னது',currency:'ரூபாய்'},
+te:{brand:'కిసాన్లీ',tag:'చెప్పండి, మార్కెట్ ధర వినండి',tap:'చెప్పండి',stop:'ఆపండి',listen:'వింటున్నాను… చెప్పండి',think:'దయచేసి వేచి ఉండండి…',ex:'అడగండి: "ఈరోజు లాసల్గావ్‌లో ఉల్లిపాయ ధర ఎంత?"',noise:'సరిగ్గా వినిపించలేదు. మళ్లీ చెప్పండి.',deny:'మైక్రోఫోన్ అనుమతి ఇవ్వండి.',net:'ఏదో తప్పు జరిగింది. మళ్లీ ప్రయత్నించండి.',yes:'అవును',no:'కాదు',wa:'WhatsAppలో పంపండి',board:'ఈరోజు మార్కెట్ ధరలు',best:'అత్యధికం',empty:'ఈ పంటకు ప్రస్తుతం లైవ్ ధర లేదు.',live:'ఈరోజు లైవ్ మార్కెట్ సమాచారం',liveTimeout:'లైవ్ మార్కెట్ సేవ స్పందించలేదు; ఇప్పుడు ధర చూపించడం సాధ్యం కాదు.',liveUnavailable:'లైవ్ మార్కెట్ సేవ ప్రస్తుతం అందుబాటులో లేదు.',liveNotConfigured:'లైవ్ ధరల కోసం .envలో DATA_GOV_API_KEY సెట్ చేయండి.',liveNoRecords:'ఈ రాష్ట్రంలో ఈ పంటకు లైవ్ రికార్డు లేదు.',since:'మునుపటి కంటే',vs:'సగటుతో',avg:'సగటు',replay:'మళ్లీ వినండి',stopVoice:'వాయిస్ ఆపండి',type:'టైప్ చేయండి',ph:'ఇక్కడ టైప్ చేయండి',ask:'అడగండి',novoice:'ఇప్పుడు వాయిస్ అందుబాటులో లేదు. మళ్లీ ప్రయత్నించండి.',tapReplay:'ఆడియో వినడానికి మళ్లీ నొక్కండి.',nochg:'కొత్తది',more:'ఇతర పంటలు',loading:'లైవ్ మార్కెట్ సమాచారం లోడ్ అవుతోంది… మొదటిసారి 1-2 నిమిషాలు పట్టవచ్చు.',liveKey:'API key అంగీకరించలేదు. .env చూడండి.',heard:'మీరు చెప్పింది',currency:'రూపాయలు'}};
+const LANGS=[['mr-IN','मराठी'],['hi-IN','हिंदी'],['bn-IN','বাংলা'],['gu-IN','ગુજરાતી'],['kn-IN','ಕನ್ನಡ'],['pa-IN','ਪੰਜਾਬੀ'],['ta-IN','தமிழ்'],['te-IN','తెలుగు'],['en-IN','English']];
+let LANG=(()=>{try{return localStorage.getItem('lang')||'mr-IN'}catch(e){return 'mr-IN'}})();
+const L=()=>LANG.slice(0,2),M=()=>MSG[L()];
+let crop='',state=(()=>{try{return localStorage.getItem('state')||'Maharashtra'}catch(e){return 'Maharashtra'}})(),ctx={},STT='browser',useBrowser=false,busy=false,stopNow=null,BOARD=null,lastReply='',boardRequest=0;
+/* voice out */
+let VOICES=[],SPEECH_TTS=null,speechRequest=0,remoteAudio=null,remoteAudioURL=null,remoteAudioText='';function loadVoices(){VOICES=window.speechSynthesis? speechSynthesis.getVoices():[]}
+if(window.speechSynthesis){speechSynthesis.onvoiceschanged=loadVoices;loadVoices()}
+function pickVoice(lang){const b=lang.slice(0,2),ex=VOICES.filter(v=>v.lang.replace('_','-')===lang),sm=VOICES.filter(v=>v.lang.slice(0,2)===b),
+ pool=ex.length?ex:sm;
+ return pool.find(v=>/google|natural|neural|online/i.test(v.name))||pool[0]||null}
+function speakLocal(t){if(!window.speechSynthesis){$('heard').textContent=M().novoice;return}
+ const v=pickVoice(LANG);if(!v){$('heard').textContent=M().novoice;return}
+ const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=0.9;speechSynthesis.speak(u)}
+async function speak(t){if(!t)return;const id=++speechRequest;
+ if(remoteAudio){remoteAudio.pause();remoteAudio=null}
+ if(remoteAudioURL){URL.revokeObjectURL(remoteAudioURL);remoteAudioURL=null;remoteAudioText=''}
+ if(window.speechSynthesis)speechSynthesis.cancel();
+ if(SPEECH_TTS!==false){try{
+  const response=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t,lang:L()})});
+  if(!response.ok)throw new Error('TTS request failed');
+  const url=URL.createObjectURL(await response.blob());if(id!==speechRequest){URL.revokeObjectURL(url);return}
+  const audio=new Audio(url);remoteAudio=audio;remoteAudioURL=url;remoteAudioText=t;
+  try{await audio.play();return}catch(e){if(e.name==='NotAllowedError'){$('heard').textContent=M().tapReplay;return}throw e}
+ }catch(e){if(remoteAudio){remoteAudio.pause();remoteAudio=null}if(remoteAudioURL){URL.revokeObjectURL(remoteAudioURL);remoteAudioURL=null;remoteAudioText=''}if(id!==speechRequest)return}}
+ if(id===speechRequest)speakLocal(t)}
+function replaySpeech(){if(remoteAudio&&remoteAudioURL&&remoteAudioText===lastReply){remoteAudio.currentTime=0;remoteAudio.play().catch(e=>{if(e.name==='NotAllowedError')$('heard').textContent=M().tapReplay});return}speak(lastReply)}
+function stopSpeech(){speechRequest++;if(window.speechSynthesis)speechSynthesis.cancel();if(remoteAudio){remoteAudio.pause();remoteAudio.currentTime=0;remoteAudio=null}if(remoteAudioURL){URL.revokeObjectURL(remoteAudioURL);remoteAudioURL=null}remoteAudioText=''}
+function say(t){$('heard').textContent=t;speak(t)}
+/* static labels */
+function labels(){const m=M();document.documentElement.lang=L();
+ $('brand').innerHTML=`${m.brand}<small>${m.tag}</small>`;$('ex').textContent=m.ex;$('btitle').textContent=latestLabel();$('refresh').textContent=(REFRESH_TEXT[L()]||REFRESH_TEXT.en).button;$('tsum').textContent=m.type;$('txt').placeholder=m.ph;$('askbtn').textContent=m.ask;
+ setMic('');
+ $('langs').innerHTML='';LANGS.forEach(([c,n])=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',c===LANG);b.onclick=()=>{LANG=c;try{localStorage.setItem('lang',c)}catch(e){}$('out').innerHTML='';labels();loadMeta()};$('langs').appendChild(b)});
+ renderPickers();loadVoices()}
+$('state').onchange=e=>{state=e.target.value;try{localStorage.setItem('state',state)}catch(e){}crop='';ctx={state};$('out').innerHTML='';loadMeta()};
+$('spkex').onclick=()=>speak(M().ex.replace(/^[^:]*:\s*/,''));
+function setMic(s){const m=M(),b=$('mic');b.className=s;$('mtx').textContent=s==='on'?m.stop:s==='think'?m.think:m.tap;busy=s!==''}
+function latestLabel(){switch(L()){case'mr':return'नवीन उपलब्ध बाजारभाव';case'hi':return'नवीन उपलब्ध मंडी भाव';case'bn':return'সর্বশেষ উপলব্ধ বাজারদর';case'gu':return'નવીનતમ ઉપલબ્ધ બજારભાવ';case'kn':return'ಲಭ್ಯವಿರುವ ಇತ್ತೀಚಿನ ಮಾರುಕಟ್ಟೆ ಬೆಲೆ';case'pa':return'ਨਵੀਂ ਉਪਲਬਧ ਮੰਡੀ ਭਾਅ';case'ta':return'சமீபத்திய கிடைக்கக்கூடிய சந்தை விலைகள்';case'te':return'అందుబాటులో ఉన్న తాజా మార్కెట్ ధరలు';default:return'Latest available mandi prices'}}
+function staleText(date){switch(L()){
+ case'mr':return`उपलब्ध बाजारभाव ${date} रोजीचे आहेत—आजचे भाव असल्याची खात्री नाही. विक्रीपूर्वी बाजार समितीकडे आजचा भाव तपासा.`;
+ case'hi':return`उपलब्ध मंडी भाव ${date} के हैं—आज के भाव होने की पुष्टि नहीं है। बेचने से पहले मंडी में आज का भाव जाँचें।`;
+ case'bn':return`সর্বশেষ উপলব্ধ বাজারদর ${date}-এর—এগুলি আজকের দর বলে নিশ্চিত নয়। বিক্রির আগে আজকের দর বাজারে যাচাই করুন।`;
+ case'gu':return`ઉપલબ્ધ બજારભાવ ${date}ના છે—આજના ભાવ હોવાની ખાતરી નથી. વેચાણ પહેલાં આજનો ભાવ બજારમાં તપાસો.`;
+ case'kn':return`ಲಭ್ಯವಿರುವ ಮಾರುಕಟ್ಟೆ ಬೆಲೆ ${date}ರದ್ದು—ಇದು ಇಂದಿನ ಬೆಲೆ ಎಂದು ಖಚಿತವಿಲ್ಲ. ಮಾರಾಟಕ್ಕೂ ಮೊದಲು ಇಂದಿನ ಬೆಲೆಯನ್ನು ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ ಪರಿಶೀಲಿಸಿ.`;
+ case'pa':return`ਉਪਲਬਧ ਮੰਡੀ ਭਾਅ ${date} ਦੇ ਹਨ—ਇਹ ਅੱਜ ਦੇ ਭਾਅ ਹੋਣ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ। ਵੇਚਣ ਤੋਂ ਪਹਿਲਾਂ ਅੱਜ ਦਾ ਭਾਅ ਮੰਡੀ ਤੋਂ ਪੱਕਾ ਕਰੋ।`;
+ case'ta':return`கிடைக்கும் சந்தை விலை ${date} தேதியின்து—இது இன்றைய விலை என உறுதி இல்லை. விற்பதற்கு முன் இன்றைய விலையைச் சந்தையில் சரிபார்க்கவும்.`;
+ case'te':return`అందుబాటులో ఉన్న మార్కెట్ ధర ${date} నాటిది—ఇది నేటి ధర అని నిర్ధారణ లేదు. అమ్మే ముందు నేటి ధరను మార్కెట్‌లో తనిఖీ చేయండి.`;
+ default:return`Latest available price data is dated ${date}. It is not confirmed as today's price. Check today's mandi price before selling.`
+}}
+/* pickers */
+function renderPickers(){const m=M(),items=META.commodities||[];
+ $('state').innerHTML=(META.states||[]).map(s=>`<option value="${esc(s.id)}" ${s.id===state?'selected':''}>${esc(s.label)}</option>`).join('');
+ $('tiles').innerHTML='';
+ const shortcutGroups=new Set();
+ items.filter(c=>c.popular||c.recent).filter(c=>{const group=c.key||c.id;if(shortcutGroups.has(group))return false;shortcutGroups.add(group);return true}).slice(0,24).forEach(c=>{const b=document.createElement('button');b.className='tile';b.setAttribute('aria-pressed',c.id===crop);b.innerHTML=`<span class="tile-icon">${EMO[c.key]||'🌱'}</span>${esc(c.label)}`;b.onclick=()=>pick(c.id);$('tiles').appendChild(b)});
+ $('more').hidden=!items.length;$('more').innerHTML=`<option value="">${m.more} (${items.length})</option>`+items.map(c=>`<option value="${esc(c.id)}" ${c.id===crop?'selected':''}>${esc(c.label)}</option>`).join('')}
+function pick(id){crop=id;ctx={crop,state};$('out').innerHTML='';renderPickers();loadBoard()}
+$('more').onchange=e=>{if(e.target.value)pick(e.target.value)};
+async function loadMeta(){const id=++metaRequest;
+ try{META=await (await fetch(`/api/meta?state=${encodeURIComponent(state)}&lang=${L()}`)).json()}catch(e){META={states:[],commodities:[],status:'upstream_error'}}
+ if(id!==metaRequest)return;const items=META.commodities||[];
+ if(!items.find(c=>c.id===crop)){const d=items.find(c=>c.key==='onion')||items[0];crop=d?d.id:''}
+ renderPickers();
+ if(META.status==='loading'&&!items.length&&metaTry++<70){$('board').innerHTML='';$('meta').textContent=M().loading;setTimeout(()=>{if(id===metaRequest)loadMeta()},3000);return}
+ metaTry=0;loadBoard()}
+function warn(s,m,date){if(!s||s==='live')return'';if(s==='loading')return m.loading;if(s==='http_401'||s==='http_403')return m.liveKey;if(s==='timeout')return m.liveTimeout;if(s==='not_configured')return m.liveNotConfigured;if(s==='stale')return staleText(date);if(['no_records','none'].includes(s))return m.liveNoRecords;return m.liveUnavailable+' ('+s+')'}
+/* board */
+async function loadBoard(){const id=++boardRequest;$('board').innerHTML='';$('meta').textContent='…';
+ if(!crop){renderBoard({rows:[],count:0,live_status:META.status||'loading'});return}
+ try{const response=await fetch(`/api/board?crop=${encodeURIComponent(crop)}&state=${encodeURIComponent(state)}&lang=${L()}`),data=await response.json();if(id!==boardRequest)return;BOARD=data;renderBoard(BOARD);
+  if(data.live_status==='loading'||data.refreshing)setTimeout(()=>{if(id===boardRequest)loadBoard()},3000)}catch(e){if(id===boardRequest)$('meta').textContent=M().net}}
+let refreshBusy=false;
+async function refreshPrices(){if(refreshBusy)return;refreshBusy=true;
+ const button=$('refresh'),status=$('refresh-status'),messages=REFRESH_TEXT[L()]||REFRESH_TEXT.en,requestedState=state;
+ button.disabled=true;status.textContent=messages.working;
+ try{
+  let response=await fetch('/api/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:requestedState})});
+  let result=await response.json();if(!response.ok)throw new Error(result.error||'refresh_failed');
+  const deadline=Date.now()+180000;
+  while(result.refreshing&&Date.now()<deadline){
+   await new Promise(resolve=>setTimeout(resolve,3000));
+   response=await fetch(`/api/refresh?state=${encodeURIComponent(requestedState)}`);
+   if(!response.ok)throw new Error('refresh_status_failed');
+   result=await response.json()
+  }
+  if(!result.refreshing&&requestedState===state)loadMeta();
+  status.textContent=result.refreshing?messages.slow:result.error?messages.failed:messages.done
+ }catch(e){status.textContent=messages.failed}
+ finally{button.disabled=false;refreshBusy=false}}
+$('refresh').onclick=()=>refreshPrices();
+const fmtD=iso=>iso?new Date(iso+'T00:00:00').toLocaleDateString(LANG,{day:'numeric',month:'long'}):'';
+const fmtFullD=iso=>iso?new Date(iso+'T00:00:00').toLocaleDateString(LANG,{day:'numeric',month:'long',year:'numeric'}):'';
+function chip(r,m){if(r.change!==null&&r.change!==undefined){const v=r.change,reference=r.previous_date?` ${fmtD(r.previous_date)}`:'';return v>0?`<span class="chg up">${m.since}${reference} ▲ ₹${v}</span>`:v<0?`<span class="chg down">${m.since}${reference} ▼ ₹${-v}</span>`:`<span class="chg flat">${m.since}${reference} –</span>`}
+ const v=r.vs_avg||0;return v>0?`<span class="chg up">${m.vs} ▲ ₹${v}</span>`:v<0?`<span class="chg down">${m.vs} ▼ ₹${-v}</span>`:`<span class="chg flat">${m.vs} –</span>`}
+function renderBoard(b){const m=M(),live=b.source==='live',sourceLabel=b.live_status==='stale'?latestLabel():(live?m.live:'');
+ const warning=warn(b.live_status,m,b.live_status==='stale'?fmtFullD(b.date):b.date);
+ $('meta').innerHTML=`${sourceLabel?`<span class="badge">${sourceLabel}</span>`:''} ${b.count?` ${fmtD(b.date)} · ${m.avg} ₹${b.avg}`:''}${warning?`<div${b.live_status==='stale'?' class="stale-notice" role="note"':''}>${warning}</div>`:''}`;
+ const it=b.rows.slice(0,12).map(r=>`<span><b>${r.label}</b> ₹${r.modal}${r.change>0?' ▲':r.change<0?' ▼':''}</span>`).join('');$('track').innerHTML=it+it;
+ $('board').innerHTML=b.rows.length?'':(warning?'':`<p class="meta">${m.empty}</p>`);
+ b.rows.forEach((r,i)=>{const e=document.createElement('button');e.className='brow';
+  const details=[r.dlabel||'',r.date?fmtD(r.date):'',r.variety||'',r.grade||''].filter(Boolean).join(' · ');
+  const range=(r.min!==undefined&&r.max!==undefined)?`₹${r.min}–₹${r.max}`:'';
+  e.innerHTML=`<span class="nm">${r.label}${i===0?`<span class="best">${m.best}</span>`:''}</span><span class="pr">₹${r.modal}</span><span class="ds">${details}${range?`<br>${range}`:''}</span><span style="text-align:right">${chip(r,m)}</span>`;
+  e.onclick=()=>{ask('',{crop,market:r.market}).then(()=>$('out').scrollIntoView({behavior:'smooth',block:'start'}))};$('board').appendChild(e)})}
+/* mic: Sarvam (recording sent to server) or browser recognition */
+function wav(chunks,rate){let n=0;chunks.forEach(c=>n+=c.length);const buf=new ArrayBuffer(44+n*2),v=new DataView(buf),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ let o=44;chunks.forEach(c=>{for(let i=0;i<c.length;i++){const x=Math.max(-1,Math.min(1,c[i]));v.setInt16(o,x<0?x*32768:x*32767,true);o+=2}});return new Blob([buf],{type:'audio/wav'})}
+async function listenSarvam(){speechSynthesis&&speechSynthesis.cancel();let stream;
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){say(M().deny);return}
+ setMic('on');$('heard').textContent=M().listen;let A;try{A=new AudioContext({sampleRate:16000})}catch(e){A=new AudioContext()}
+ const rate=A.sampleRate,src=A.createMediaStreamSource(stream),proc=A.createScriptProcessor(4096,1,1),chunks=[];
+ const blob=await new Promise(res=>{let spoke=false,quiet=0,t=0,fl=0,fn=0,fin=false;
+  const end=()=>{if(fin)return;fin=true;try{proc.disconnect();src.disconnect()}catch(e){}stream.getTracks().forEach(x=>x.stop());A.close();res(spoke?wav(chunks,rate):null)};
+  stopNow=end;
+  proc.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0);chunks.push(new Float32Array(d));let s=0;for(let i=0;i<d.length;i++)s+=d[i]*d[i];const r=Math.sqrt(s/d.length),sec=d.length/rate;t+=sec;
+   if(t<0.5){fl+=r;fn++;return}const th=Math.max(0.015,(fl/Math.max(fn,1))*3);
+   if(r>th){spoke=true;quiet=0}else if(spoke)quiet+=sec;
+   if((spoke&&quiet>1.4)||t>12||(!spoke&&t>7))end()};
+  src.connect(proc);proc.connect(A.destination)});
+ stopNow=null;if(!blob){setMic('');say(M().noise);return}
+ setMic('think');
+ try{const f=new FormData();f.append('file',blob,'speech.wav');f.append('lang',LANG);
+  const r=await fetch('/api/stt',{method:'POST',body:f}),j=await r.json();
+  if(!r.ok){console.warn('STT error',j);useBrowser=!!SR;setMic('');say(M().net);return}
+  setMic('');if(!j.transcript){say(M().noise);return}handleText(j.transcript)}
+ catch(e){setMic('');say(M().net)}}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function listenBrowser(){if(!SR){say(M().net);return}speechSynthesis&&speechSynthesis.cancel();
+ const rec=new SR();rec.lang=LANG;rec.interimResults=true;let got=false,timer;
+ stopNow=()=>rec.stop();
+ rec.onstart=()=>{setMic('on');$('heard').textContent=M().listen;timer=setTimeout(()=>rec.stop(),9000)};
+ rec.onresult=e=>{const r=e.results[e.results.length-1];$('heard').textContent=r[0].transcript;if(r.isFinal){got=true;clearTimeout(timer);handleText(r[0].transcript)}};
+ rec.onerror=()=>{};rec.onend=()=>{clearTimeout(timer);stopNow=null;setMic('');if(!got)say(M().noise)};rec.start()}
+$('mic').onclick=()=>{if(busy){stopNow&&stopNow();return}(STT==='sarvam'&&!useBrowser)?listenSarvam():listenBrowser()};
+function handleText(t){$('heard').textContent=`${M().heard}: ${t}`;ask(t)}
+$('typed').onsubmit=e=>{e.preventDefault();const v=$('txt').value.trim();if(v)handleText(v)};
+/* answer */
+function card(){const c=document.createElement('div');c.className='card';$('out').appendChild(c);return c}
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw 0;return r.json()}
+async function ask(text,extra={}){$('out').innerHTML='';
+ try{const d=await post('/api/query',{text,lang:L(),crop,state,ctx,...extra});ctx=d.ctx||ctx;
+  if(d.state&&d.state!==state){state=d.state;try{localStorage.setItem('state',state)}catch(e){}crop=d.crop||'';render(d);loadMeta();return}
+  if(d.crop&&d.crop!==crop){crop=d.crop;renderPickers();loadBoard()}render(d)}
+ catch(e){say(M().net)}}
+const badge=s=>s==='live'?`<span class="badge">${M().live}</span>`:'';
+function spark(v){if(!v||v.length<2)return'';const w=300,h=46,mn=Math.min(...v),mx=Math.max(...v),sp=mx-mn||1;
+ return`<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${v.map((x,i)=>`${(i/(v.length-1)*w).toFixed(1)},${(h-4-((x-mn)/sp)*(h-8)).toFixed(1)}`).join(' ')}" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>`}
+function render(d){const c=card(),m=M();
+ const spokenUnit=d.detail?d.detail.split(' · ')[0]:'';
+ lastReply=d.type==='price'&&d.record
+  ?[d.speech_title||d.title,`${d.record.modal} ${m.currency} ${spokenUnit}`,d.detail,d.speech_reply||d.reply].filter(Boolean).join('. ')
+  :d.reply;
+ const controls=`<div class="speech-controls"><button class="replay" id="rp">${m.replay}</button><button class="stop-voice" id="stop-voice">${m.stopVoice}</button></div>`;
+ if(d.type==='price'){c.innerHTML=`${badge(d.source)}<div class="ttl"></div><div class="big">₹${d.record.modal}</div><div class="unit"></div>${spark(d.history)}<div class="reply"></div>${controls}`;
+  c.querySelector('.ttl').textContent=d.title;c.querySelector('.unit').textContent=d.detail;
+  const varietyLines=(d.record.varieties||[]).map(v=>`${v.variety||v.grade||'Other'}: ₹${v.modal}/quintal`);
+  if(varietyLines.length){const varieties=document.createElement('div');varieties.className='varieties';varieties.textContent=varietyLines.join(' · ');c.insertBefore(varieties,c.querySelector('.reply'))}
+  c.querySelector('.reply').textContent=d.reply}
+ else if(d.type==='confirm_note'){c.innerHTML=`<div class="reply"></div>${controls}<div class="costs"><label><span id="commission-label"></span><input id="commission" type="number" min="0" max="100" step="0.1" required></label><label><span id="transport-label"></span><input id="transport" type="number" min="0" step="1" required></label></div><div class="row2"><button id="y"></button><button id="n" class="no"></button></div>`;
+  c.querySelector('.reply').textContent=d.reply;$('y').textContent=m.yes;$('n').textContent=m.no;
+  c.querySelector('#commission-label').textContent=d.cost_labels.commission;
+  c.querySelector('#transport-label').textContent=d.cost_labels.transport;
+  $('y').onclick=async()=>{if(!$('commission').reportValidity()||!$('transport').reportValidity())return;
+   const n=await post('/api/note',{...d.pending,lang:L(),commission_percent:Number($('commission').value),transport_cost:Number($('transport').value)});$('out').innerHTML='';const k=card();
+   k.innerHTML=`${badge(n.source)}<pre></pre><a class="wa" target="_blank" rel="noopener"></a>`;k.querySelector('pre').textContent=n.note;const a=k.querySelector('a');a.href=n.whatsapp;a.textContent=m.wa};
+  $('n').onclick=()=>{$('out').innerHTML=''}}
+ else{c.innerHTML=(d.source?badge(d.source):'')+`<div class="reply"></div>${d.reply?controls:''}`;c.querySelector('.reply').textContent=d.reply}
+ const rb=$('rp');if(rb)rb.onclick=replaySpeech;const sb=$('stop-voice');if(sb)sb.onclick=stopSpeech;speak(lastReply)}
+fetch('/api/health').then(r=>r.json()).then(h=>{STT=h.stt;SPEECH_TTS=h.tts==='sarvam'}).catch(()=>{});
+labels();loadMeta();setInterval(()=>refreshPrices(),600000);
+</script></body></html>
