@@ -127,8 +127,9 @@ class T(unittest.TestCase):
                     self.assertEqual(app.guess_market(alias, markets), expected)
             for lang, scheme in schemes.items():
                 alias = app.sanscript.transliterate(entry["hi"], app.sanscript.DEVANAGARI, scheme)
-                with self.subTest(city=entry["en"], lang=lang):
-                    self.assertEqual(app.guess_market(alias, markets), expected)
+                for spelling in (alias, alias.rstrip(app._CITY_VIRAMAS)):
+                    with self.subTest(city=entry["en"], lang=lang, spelling=spelling):
+                        self.assertEqual(app.guess_market(spelling, markets), expected)
 
     def test_dynamic_market_names_get_indic_aliases(self):
         market = "Mangaon"

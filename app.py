@@ -146,10 +146,11 @@ _CITY_TRANSLITERATION_SCHEMES = (
 )
 _CITY_LOCATION_SUFFIXES = (
     "में", "मे", "पर", "से", "पास", "मध्ये", "मधून", "जवळ",
-    "এ", "তে", "থেকে", "কাছে", "માં", "થી", "થી",
+    "এ", "তে", "থেকে", "কাছে", "માં", "થી",
     "ನಲ್ಲಿ", "ಗೆ", "ದಿಂದ", "ಹತ್ತಿರ", "ਵਿੱਚ", "ਵਿਚ", "ਤੋਂ",
     "இல்", "வில்", "க்கு", "இருந்து", "లో", "కు", "నుండి", "దగ్గర",
 )
+_CITY_VIRAMAS = "\u094d\u09cd\u0acd\u0ccd\u0a4d\u0bcd\u0c4d"
 MONTHS = {
     "hi": ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"],
     "mr": ["जानेवारी", "फेब्रुवारी", "मार्च", "एप्रिल", "मे", "जून", "जुलै", "ऑगस्ट", "सप्टेंबर", "ऑक्टोबर", "नोव्हेंबर", "डिसेंबर"],
@@ -195,11 +196,14 @@ def market_aliases(name):
         devanagari.update((local["hi"], local["mr"]))
     generated = sanscript.transliterate(base.lower(), sanscript.ITRANS, sanscript.DEVANAGARI)
     if any("\u0900" <= char <= "\u097f" for char in generated):
+        generated = generated.rstrip(_CITY_VIRAMAS)
         aliases.add(generated)
         devanagari.add(generated)
     for alias in devanagari:
         for scheme in _CITY_TRANSLITERATION_SCHEMES:
-            aliases.add(sanscript.transliterate(alias, sanscript.DEVANAGARI, scheme))
+            translated = sanscript.transliterate(alias, sanscript.DEVANAGARI, scheme)
+            aliases.add(translated)
+            aliases.add(translated.rstrip(_CITY_VIRAMAS))
     return tuple(sorted((alias for alias in aliases if alias), key=len, reverse=True))
 
 def _wordchar(char):
