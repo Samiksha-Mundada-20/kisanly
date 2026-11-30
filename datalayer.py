@@ -75,7 +75,7 @@ rice|rice|चावल|तांदूळ|rice,chawal,chaval,tandul,तांद
 paddy|paddy|धान|भात|paddy,dhan,dhaan,धान,भात
 soybean|soyabean,soybean|सोयाबीन|सोयाबीन|soybean,soyabean,soyabin,soya,सोयाबीन,सोयाबिन
 cotton|cotton|कपास|कापूस|cotton,kapas,kapus,कपास,कापूस,कापसा
-maize|maize|मक्का|मका|maize,corn,makka,maka,मक्का,मक्के,मकई,मका,मक्याचा,मक्याची,मक्याचे,मक्याच्या
+maize|maize|मक्का|मका|maize,corn,makka,maka,मक्का,मकई,मका
 bajra|bajra|बाजरा|बाजरी|bajra,bajri,बाजरा,बाजरी
 jowar|jowar|ज्वार|ज्वारी|jowar,jwari,ज्वार,ज्वारी
 moong|green gram|मूंग|मूग|moong,mung,मूंग,मूग
@@ -120,6 +120,32 @@ COMM = []
 for line in _COMM.splitlines():
     k, subs, hi, mr, al = line.split("|")
     COMM.append({"key": k, "subs": subs.split(","), "hi": hi, "mr": mr, "al": al.split(",")})
+
+def _english_plural(phrase):
+    words = phrase.lower().split()
+    if not words or not all(re.fullmatch(r"[a-z]+", word) for word in words):
+        return None
+    word = words[-1]
+    if word.endswith("y") and len(word) > 1 and word[-2] not in "aeiou":
+        words[-1] = word[:-1] + "ies"
+    elif word.endswith("i"):
+        words[-1] = word[:-1] + "ies"
+    elif word in ("mango", "potato", "tomato"):
+        words[-1] = word + "es"
+    elif word.endswith(("s", "x", "z", "ch", "sh")):
+        words[-1] = word + "es"
+    else:
+        words[-1] = word + "s"
+    return " ".join(words)
+
+for entry in COMM:
+    plurals = []
+    for name in entry["al"]:
+        if name.isascii():
+            plural = _english_plural(name)
+            if plural and plural not in entry["al"]:
+                plurals.append(plural)
+    entry["al"].extend(plurals)
 
 LANG_CROP_LABELS = {
     "bn": {
@@ -496,13 +522,17 @@ def commodities(state, lang):
         final.append(o)
     return {"status": snap["status"], "items": final}
 
-def find_commodity(text, state):
+def find_commodity(text, state, extra_aliases=None):
     names = {}
     for r in snapshot(state)["rows"]:
         names.setdefault(r["commodity"], set()).add(r["market"])
     best, best_len = None, 0
     for e in COMM:  # the longest matching alias wins ("groundnut" beats "moong" when one word contains the other)
-        hit = max((len(a) for a in e["al"] if has(text, a.lower() if a.isascii() else a)), default=0)
+        aliases = e["al"]
+        extra = (extra_aliases or {}).get(e["key"])
+        if extra:
+            aliases = (*aliases, extra)
+        hit = max((len(a) for a in aliases if has(text, a.lower() if a.isascii() else a)), default=0)
         if hit > best_len:
             best, best_len = e, hit
     if best:

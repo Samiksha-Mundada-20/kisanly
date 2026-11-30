@@ -569,7 +569,7 @@ def query():
     state = dl.find_state(text) or (state if state in STATES else "Maharashtra")
     available_markets = dl.markets(state)
     sname = dl.state_label(state, lang)
-    crop, hit = dl.find_commodity(text, state)
+    crop, hit = dl.find_commodity(text, state, CROP_GEN.get(lang, {}))
     if not crop and not hit:
         c = d.get("crop") or ctx.get("crop")
         crop = c if c and dl.has_commodity(c, state) else None

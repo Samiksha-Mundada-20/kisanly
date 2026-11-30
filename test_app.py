@@ -68,6 +68,23 @@ class T(unittest.TestCase):
         self.assertEqual(result["record"]["modal"], 4100)
         self.assertEqual(result["title"], "मका · बार्शी")
 
+    def test_crop_forms_are_recognized_in_all_supported_languages(self):
+        cases = {
+            "en": "onions price",
+            "hi": "प्याज का भाव",
+            "mr": "कांद्याचा भाव",
+            "bn": "পেঁয়াজের দাম",
+            "gu": "ડુંગળીનો ભાવ",
+            "kn": "ಈರುಳ್ಳಿಯ ಬೆಲೆ",
+            "pa": "ਪਿਆਜ਼ ਦਾ ਭਾਅ",
+            "ta": "வெங்காயம் விலை",
+            "te": "ఉల్లిపాయ ధర",
+        }
+        for lang, text in cases.items():
+            with self.subTest(lang=lang):
+                result = self.q(text, lang)
+                self.assertEqual(result["crop"], "Onion")
+
     def test_unknown_explicit_city_does_not_reuse_previous_market(self):
         previous = self.q("onion price in Lasalgaon")
         result = self.q("rice price in Nowhereville", state="Maharashtra", crop=previous["crop"],
