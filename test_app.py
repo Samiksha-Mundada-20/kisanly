@@ -94,6 +94,10 @@ class T(unittest.TestCase):
         response = self.c.post("/api/refresh", json={"state": "Not a state"})
         self.assertEqual(response.status_code, 400)
 
+    def test_empty_resource_id_uses_default(self):
+        with patch.dict("os.environ", {"DATA_GOV_RESOURCE_ID": "  "}):
+            self.assertEqual(dl.resource_id(), dl.DEFAULT_RESOURCE_ID)
+
     def test_crop_not_sold_in_that_market_offers_best_markets(self):
         r = self.q("rice price in Lasalgaon")
         self.assertEqual(r["type"], "compare"); self.assertTrue(r["items"])

@@ -4,7 +4,12 @@ from pathlib import Path
 import requests
 
 KEY = os.getenv("DATA_GOV_API_KEY", "").strip()
-RES = os.getenv("DATA_GOV_RESOURCE_ID", "9ef84268-d588-465a-a308-a864a43d0070")
+DEFAULT_RESOURCE_ID = "9ef84268-d588-465a-a308-a864a43d0070"
+
+def resource_id():
+    return os.getenv("DATA_GOV_RESOURCE_ID", "").strip() or DEFAULT_RESOURCE_ID
+
+RES = resource_id()
 URL = "https://api.data.gov.in/resource/{}"
 CACHE_DIR = Path(os.getenv("CACHE_DIR", "/tmp/kisanly_cache"))
 try:

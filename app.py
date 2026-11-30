@@ -21,7 +21,7 @@ if not os.getenv("DATA_GOV_API_KEY") or not os.getenv("SARVAM_API_KEY"):
             if name and name not in os.environ:
                 os.environ[name] = value
 KEY = os.getenv("DATA_GOV_API_KEY", "").strip()
-RES = os.getenv("DATA_GOV_RESOURCE_ID", "9ef84268-d588-465a-a308-a864a43d0070")
+RES = dl.resource_id()
 SARVAM_KEY = os.getenv("SARVAM_API_KEY", "").strip()
 SARVAM_MODEL = os.getenv("SARVAM_MODEL", "saaras:v3")
 SARVAM_MODE = os.getenv("SARVAM_MODE", "transcribe")
