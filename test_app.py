@@ -70,6 +70,17 @@ class T(unittest.TestCase):
                 self.assertEqual(result["record"]["modal"], 4100)
                 self.assertEqual(result["title"], "मका · बार्शी")
 
+    def test_marathi_karjat_is_reported_as_missing_instead_of_generic_markets(self):
+        dl._S["Maharashtra"]["rows"].append(
+            {"commodity": "Maize", "market": "APMC Beed", "district": "Beed",
+             "date": "2026-11-30", "min": 3000, "max": 3300, "modal": 3150})
+        result = self.q("आज कर्जतमध्ये मकाचा भाव काय आहे?", "mr", state="Maharashtra",
+                        crop="Onion", ctx={"state": "Maharashtra", "crop": "Onion", "market": "Lasalgaon"})
+        self.assertEqual(result["type"], "compare")
+        self.assertIn("कर्जत", result["reply"])
+        self.assertIn("मका", result["reply"])
+        self.assertNotIn("कांदा", result["reply"])
+
     def test_crop_forms_are_recognized_in_all_supported_languages(self):
         cases = {
             "en": "onions price",
