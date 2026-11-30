@@ -58,6 +58,8 @@ select{font:inherit;min-height:48px;padding:10px 38px 10px 14px;border-radius:12
 .costs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .costs label{font-size:.86rem;font-weight:700}
 .costs input{width:100%;min-height:48px;margin-top:4px;padding:8px 10px;font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.cost-hint{margin-top:8px;color:var(--mute);font-size:.86rem}
+.note-error{margin-top:6px;color:var(--rec);font-size:.9rem}
 .spark{width:100%;height:48px;margin-top:8px;color:var(--pri)}
 .speech-controls{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
 .replay,.stop-voice{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1;min-width:140px;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--pri);background:transparent;color:var(--pri);font:inherit;font-weight:600;cursor:pointer}
@@ -301,12 +303,21 @@ function render(d){const c=card(),m=M();
   const varietyLines=(d.record.varieties||[]).map(v=>`${v.variety||v.grade||'Other'}: ₹${v.modal}/quintal`);
   if(varietyLines.length){const varieties=document.createElement('div');varieties.className='varieties';varieties.textContent=varietyLines.join(' · ');c.insertBefore(varieties,c.querySelector('.reply'))}
   c.querySelector('.reply').textContent=d.reply}
- else if(d.type==='confirm_note'){c.innerHTML=`<div class="reply"></div>${controls}<div class="costs"><label><span id="commission-label"></span><input id="commission" type="number" min="0" max="100" step="0.1" required></label><label><span id="transport-label"></span><input id="transport" type="number" min="0" step="1" required></label></div><div class="row2"><button id="y"></button><button id="n" class="no"></button></div>`;
+ else if(d.type==='confirm_note'){c.innerHTML=`<div class="reply"></div>${controls}<div class="costs"><label><span id="commission-label"></span><input id="commission" type="number" min="0" max="100" step="0.1"></label><label><span id="transport-label"></span><input id="transport" type="number" min="0" step="1"></label></div><div class="cost-hint"></div><div class="note-error" role="alert"></div><div class="row2"><button id="y"></button><button id="n" class="no"></button></div>`;
   c.querySelector('.reply').textContent=d.reply;$('y').textContent=m.yes;$('n').textContent=m.no;
-  c.querySelector('#commission-label').textContent=d.cost_labels.commission;
-  c.querySelector('#transport-label').textContent=d.cost_labels.transport;
-  $('y').onclick=async()=>{if(!$('commission').reportValidity()||!$('transport').reportValidity())return;
-   const n=await post('/api/note',{...d.pending,lang:L(),commission_percent:Number($('commission').value),transport_cost:Number($('transport').value)});$('out').innerHTML='';const k=card();
+  c.querySelector('#commission-label').textContent=`${d.cost_labels.commission} (${d.cost_labels.optional})`;
+  c.querySelector('#transport-label').textContent=`${d.cost_labels.transport} (${d.cost_labels.optional})`;
+  c.querySelector('.cost-hint').textContent=d.cost_labels.hint;
+  $('y').onclick=async()=>{const commission=$('commission'),transport=$('transport'),error=c.querySelector('.note-error');
+   error.textContent='';
+   if(!commission.reportValidity()||!transport.reportValidity())return;
+   if(Boolean(commission.value)!==Boolean(transport.value)){error.textContent=d.cost_labels.pair_error;return}
+   let n;
+   try{n=await post('/api/note',{...d.pending,lang:L(),
+    commission_percent:commission.value?Number(commission.value):null,
+    transport_cost:transport.value?Number(transport.value):null})}
+   catch(e){error.textContent=m.net;return}
+   $('out').innerHTML='';const k=card();
    k.innerHTML=`${badge(n.source)}<pre></pre><a class="wa" target="_blank" rel="noopener"></a>`;k.querySelector('pre').textContent=n.note;const a=k.querySelector('a');a.href=n.whatsapp;a.textContent=m.wa};
   $('n').onclick=()=>{$('out').innerHTML=''}}
  else{c.innerHTML=(d.source?badge(d.source):'')+`<div class="reply"></div>${d.reply?controls:''}`;c.querySelector('.reply').textContent=d.reply}

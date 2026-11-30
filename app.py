@@ -280,15 +280,31 @@ OFFER_TEXT = {
  "te": {"ask": "వ్యాపారి క్వింటాల్‌కు ఎంత ధర ఇస్తున్నారు?", "below": "ఆఫర్ ₹{offer}, మార్కెట్ సగటు ₹{avg} కంటే ₹{diff} తక్కువ{near}.", "near": " మరియు కనిష్ఠ ధర ₹{min}కు దగ్గరగా ఉంది", "low": "ఆఫర్ ₹{offer}, మార్కెట్ సగటు ₹{avg} కంటే ₹{diff} తక్కువ, కనిష్ఠ ధర ₹{min} కంటే కూడా తక్కువ.", "fair": "ఆఫర్ ₹{offer}, నేటి మార్కెట్ ధర ₹{min} నుంచి ₹{max} పరిధిలో ఉంది. సగటు ₹{avg}.", "high": "ఆఫర్ ₹{offer}, నేటి గరిష్ఠ మార్కెట్ ధర ₹{max} కంటే ఎక్కువ. సగటు ₹{avg}."},
 }
 COST_LABELS = {
- "hi": {"commission": "कमीशन (%)", "transport": "ढुलाई खर्च (₹)", "net": "खर्च के बाद अनुमानित रकम"},
- "mr": {"commission": "कमिशन (%)", "transport": "वाहतूक खर्च (₹)", "net": "खर्चानंतर अंदाजे रक्कम"},
- "en": {"commission": "Commission (%)", "transport": "Transport cost (₹)", "net": "Estimated after-cost range"},
- "bn": {"commission": "কমিশন (%)", "transport": "পরিবহন খরচ (₹)", "net": "খরচের পর আনুমানিক মূল্য"},
- "gu": {"commission": "કમિશન (%)", "transport": "પરિવહન ખર્ચ (₹)", "net": "ખર્ચ પછીનો અંદાજ"},
- "kn": {"commission": "ಕಮಿಷನ್ (%)", "transport": "ಸಾರಿಗೆ ವೆಚ್ಚ (₹)", "net": "ವೆಚ್ಚದ ನಂತರದ ಅಂದಾಜು"},
- "pa": {"commission": "ਕਮਿਸ਼ਨ (%)", "transport": "ਢੋਆ-ਢੁਆਈ ਖਰਚਾ (₹)", "net": "ਖਰਚੇ ਤੋਂ ਬਾਅਦ ਅੰਦਾਜ਼ਾ"},
- "ta": {"commission": "கமிஷன் (%)", "transport": "போக்குவரத்து செலவு (₹)", "net": "செலவுக்குப் பிந்தைய மதிப்பீடு"},
- "te": {"commission": "కమీషన్ (%)", "transport": "రవాణా ఖర్చు (₹)", "net": "ఖర్చుల తర్వాత అంచనా"},
+ "hi": {"commission": "कमीशन (%)", "transport": "ढुलाई खर्च (₹)", "net": "खर्च के बाद अनुमानित रकम",
+        "optional": "वैकल्पिक", "hint": "बिना खर्च के नोट के लिए दोनों खाली छोड़ें।", "pair_error": "दोनों खर्च भरें या दोनों खाली छोड़ें।"},
+ "mr": {"commission": "कमिशन (%)", "transport": "वाहतूक खर्च (₹)", "net": "खर्चानंतर अंदाजे रक्कम",
+        "optional": "ऐच्छिक", "hint": "खर्चांशिवाय नोंदीसाठी दोन्ही रिकामे ठेवा.", "pair_error": "दोन्ही खर्च भरा किंवा दोन्ही रिकामे ठेवा."},
+ "en": {"commission": "Commission (%)", "transport": "Transport cost (₹)", "net": "Estimated after-cost range",
+        "optional": "optional", "hint": "Leave both blank to make a note without after-cost estimates.",
+        "pair_error": "Enter both costs or leave both blank."},
+ "bn": {"commission": "কমিশন (%)", "transport": "পরিবহন খরচ (₹)", "net": "খরচের পর আনুমানিক মূল্য",
+        "optional": "ঐচ্ছিক", "hint": "খরচ-পরবর্তী হিসাব ছাড়া নোটের জন্য দুটিই ফাঁকা রাখুন।",
+        "pair_error": "দুটো খরচই লিখুন, অথবা দুটোই ফাঁকা রাখুন।"},
+ "gu": {"commission": "કમિશન (%)", "transport": "પરિવહન ખર્ચ (₹)", "net": "ખર્ચ પછીનો અંદાજ",
+        "optional": "વૈકલ્પિક", "hint": "ખર્ચ પછીના અંદાજ વિના નોંધ માટે બંને ખાલી રાખો.",
+        "pair_error": "બંને ખર્ચ દાખલ કરો અથવા બંને ખાલી રાખો."},
+ "kn": {"commission": "ಕಮಿಷನ್ (%)", "transport": "ಸಾರಿಗೆ ವೆಚ್ಚ (₹)", "net": "ವೆಚ್ಚದ ನಂತರದ ಅಂದಾಜು",
+        "optional": "ಐಚ್ಛಿಕ", "hint": "ವೆಚ್ಚದ ನಂತರದ ಅಂದಾಜಿಲ್ಲದ ಟಿಪ್ಪಣಿಗೆ ಎರಡನ್ನೂ ಖಾಲಿ ಬಿಡಿ.",
+        "pair_error": "ಎರಡೂ ವೆಚ್ಚಗಳನ್ನು ನಮೂದಿಸಿ ಅಥವಾ ಎರಡನ್ನೂ ಖಾಲಿ ಬಿಡಿ."},
+ "pa": {"commission": "ਕਮਿਸ਼ਨ (%)", "transport": "ਢੋਆ-ਢੁਆਈ ਖਰਚਾ (₹)", "net": "ਖਰਚੇ ਤੋਂ ਬਾਅਦ ਅੰਦਾਜ਼ਾ",
+        "optional": "ਵਿਕਲਪਿਕ", "hint": "ਖਰਚੇ ਤੋਂ ਬਾਅਦ ਦੇ ਅੰਦਾਜ਼ੇ ਤੋਂ ਬਿਨਾਂ ਨੋਟ ਲਈ ਦੋਵੇਂ ਖਾਲੀ ਛੱਡੋ।",
+        "pair_error": "ਦੋਵੇਂ ਖਰਚੇ ਭਰੋ ਜਾਂ ਦੋਵੇਂ ਖਾਲੀ ਛੱਡੋ।"},
+ "ta": {"commission": "கமிஷன் (%)", "transport": "போக்குவரத்து செலவு (₹)", "net": "செலவுக்குப் பிந்தைய மதிப்பீடு",
+        "optional": "விருப்பத்தேர்வு", "hint": "செலவுக்குப் பிந்தைய மதிப்பீடு இல்லாத குறிப்புக்கு இரண்டையும் காலியாக விடவும்.",
+        "pair_error": "இரண்டு செலவுகளையும் உள்ளிடவும் அல்லது இரண்டையும் காலியாக விடவும்."},
+ "te": {"commission": "కమీషన్ (%)", "transport": "రవాణా ఖర్చు (₹)", "net": "ఖర్చుల తర్వాత అంచనా",
+        "optional": "ఐచ్ఛికం", "hint": "ఖర్చుల తర్వాత అంచనా లేని నోట్ కోసం రెండింటినీ ఖాళీగా ఉంచండి.",
+        "pair_error": "రెండు ఖర్చులనూ నమోదు చేయండి లేదా రెండింటినీ ఖాళీగా ఉంచండి."},
 }
 NOTE_COST = {
  "hi": ["कमीशन: {commission}%", "ढुलाई खर्च: ₹{transport}", "खर्च के बाद अनुमानित रकम: ₹{net_lo} से ₹{net_hi}"],
@@ -778,16 +794,20 @@ def note():
     d = request.get_json(force=True)
     commission = d.get("commission_percent")
     transport = d.get("transport_cost")
-    if (isinstance(commission, bool) or isinstance(transport, bool) or
-            not isinstance(commission, (int, float)) or not isinstance(transport, (int, float)) or
-            not math.isfinite(commission) or not math.isfinite(transport) or
-            not 0 <= commission <= 100 or transport < 0):
+    if commission is None and transport is None:
+        commission_value = transport_value = None
+    elif (commission is None or transport is None or isinstance(commission, bool) or
+          isinstance(transport, bool) or not isinstance(commission, (int, float)) or
+          not isinstance(transport, (int, float)) or not math.isfinite(commission) or
+          not math.isfinite(transport) or not 0 <= commission <= 100 or transport < 0):
         return jsonify(error="invalid_costs"), 400
+    else:
+        commission_value, transport_value = float(commission), float(transport)
     recs, source, live_status = get_records(d["crop"], d["market"], d.get("state", "Maharashtra"))
     if not recs:
         return jsonify(error="no data", live_status=live_status), 404
     text, link = make_note(d["crop"], d["market"], float(d["qty"]), recs[0], d.get("lang", "hi"),
-                           float(commission), float(transport))
+                           commission_value, transport_value)
     return jsonify(note=text, whatsapp=link, source=source, live_status=live_status)
 
 @app.get("/api/health")

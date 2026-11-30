@@ -223,6 +223,13 @@ class T(unittest.TestCase):
                                                        "transport_cost": 2000}).get_json()
             self.assertIn("Kisanly", localized["note"].splitlines()[0])
 
+    def test_sale_note_can_be_created_without_cost_estimates(self):
+        r = self.q("rice 40 quintal sale note in Pune")
+        n = self.c.post("/api/note", json={**r["pending"], "lang": "en"}).get_json()
+        self.assertIn("Estimated value range:", n["note"])
+        self.assertNotIn("Commission:", n["note"])
+        self.assertNotIn("Estimated after-cost range:", n["note"])
+
     def test_trader_offer_check_uses_localized_digits_and_context(self):
         result = self.q("व्यापारी १५०० बोलतोय", "mr",
                         ctx={"crop": "Onion", "market": "Lasalgaon", "state": "Maharashtra"})
@@ -253,6 +260,9 @@ class T(unittest.TestCase):
         result = self.c.post("/api/note", json={"crop": "Rice", "market": "Pune", "qty": 2,
                                                  "commission_percent": 101, "transport_cost": 0})
         self.assertEqual(result.status_code, 400)
+        partial = self.c.post("/api/note", json={"crop": "Rice", "market": "Pune", "qty": 2,
+                                                  "commission_percent": 2.5})
+        self.assertEqual(partial.status_code, 400)
 
     def test_marathi_tts_returns_audio_from_sarvam(self):
         response = Mock()
