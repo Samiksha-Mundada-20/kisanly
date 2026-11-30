@@ -378,15 +378,8 @@ def find_qty(text):
         if w in text:
             return v
 
-BOARD_MARKETS = {}
-
-def use_markets(state):
-    BOARD_MARKETS.clear()
-    BOARD_MARKETS.update({m: True for m in dl.markets(state)})
-
 def build_board(crop, state):
     state = state if state in STATES else "Maharashtra"
-    use_markets(state)
     return dl.board(crop, state)
 
 def get_records(crop, market, state="Maharashtra"):
@@ -413,18 +406,18 @@ def speech_market_name(name, lang):
             return devanagari[0]
     return city
 
-def resolve_market(name):
-    if name in BOARD_MARKETS:
+def resolve_market(name, available_markets):
+    if name in available_markets:
         return name
     requested = market_city(name).casefold()
-    for k in BOARD_MARKETS:
+    for k in available_markets:
         if market_city(k).casefold() == requested:
             return k
     return name
 
-def guess_market(text):
+def guess_market(text, available_markets):
     text = text.lower()
-    for k in BOARD_MARKETS:
+    for k in sorted(available_markets, key=lambda name: -len(market_city(name))):
         base = market_city(k).lower()
         aliases = set(DEV.get(base, []))
         aliases.update((
@@ -439,15 +432,21 @@ def guess_market(text):
             return k
     for v in LOCAL.values():
         if any(alias.lower() in text for alias in (v["en"], v["hi"], v["mr"]) if alias):
-            return v["en"]
-    for k in BOARD_MARKETS:
-        if any(v in text for v in DEV.get(k.split("(")[0].strip().lower(), [])):
-            return k
-    names = {k.split("(")[0].strip().lower(): k for k in BOARD_MARKETS}
+            return resolve_market(v["en"], available_markets) or v["en"]
+    names = {market_city(k).lower(): k for k in available_markets}
     for w in re.findall(r"[a-z]{4,}", text):
         m = difflib.get_close_matches(w, list(names), n=1, cutoff=0.84)
         if m:
             return names[m[0]]
+
+def mentions_location(text):
+    markers = (
+        " in ", " at ", " near ", " from ", "में", "मे", "पर", "से", "पास", "मध्ये", "जवळ",
+        "বাজারে", "কাছাকাছি", "માં", "બજારમાં", "પાસે", "ನಲ್ಲಿ", "ಹತ್ತಿರ", "ਵਿੱਚ", "ਨੇੜੇ",
+        "இல்", "அருகில்", "சந்தையில்", "లో", "దగ్గర", "మార్కెట్‌లో",
+    )
+    padded = f" {text.casefold()} "
+    return any(marker in padded for marker in markers)
 
 @app.get("/api/board")
 def board():
@@ -565,7 +564,7 @@ def query():
     ctx = d.get("ctx") if isinstance(d.get("ctx"), dict) else {}
     state = d.get("state") or ctx.get("state") or "Maharashtra"
     state = dl.find_state(text) or (state if state in STATES else "Maharashtra")
-    use_markets(state)
+    available_markets = dl.markets(state)
     sname = dl.state_label(state, lang)
     crop, hit = dl.find_commodity(text, state)
     if not crop and not hit:
@@ -611,8 +610,14 @@ def query():
         return jsonify(type="compare", reply=reply, items=items, source="live", live_status="live", state=state,
                        crop=crop, ctx={**base_ctx, "crop": crop})
     names = {r["market"]: r for r in rows}
-    asked = d.get("market") or guess_market(text) or find_key(text, MARKETS) or find_local_market(text)
-    asked = resolve_market(asked) if asked else None
+    asked = d.get("market") or guess_market(text, available_markets) or find_key(text, MARKETS) or find_local_market(text)
+    asked = resolve_market(asked, available_markets) if asked else None
+    if not asked and mentions_location(text):
+        items = rows[:3]
+        reply = t["compare"].format(crop=cn) + "; ".join(
+            t["item"].format(market=mn(i["market"]), modal=i["modal"], date=fmt_date(i["date"], lang)) for i in items) + "."
+        return jsonify(type="compare", reply=reply, items=items, source="live", live_status="live", state=state,
+                       crop=crop, ctx={**base_ctx, "crop": crop})
     if asked and asked not in names:
         items = rows[:3]
         reply = t["no_data"].format(market=mn(asked), crop=cn, cropg=cg) + " " + t["compare"].format(crop=cn) + "; ".join(

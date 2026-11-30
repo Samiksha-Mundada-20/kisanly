@@ -48,6 +48,23 @@ class T(unittest.TestCase):
         self.assertEqual(r["type"], "price")
         self.assertEqual(r["record"]["modal"], 3100)
 
+    def test_query_uses_live_market_names_after_previous_city_and_crop(self):
+        dl._S["Maharashtra"]["rows"].append(
+            {"commodity": "Rice", "market": "Mangaon", "district": "Raigad",
+             "date": "2026-11-28", "min": 3000, "max": 3600, "modal": 3300})
+        previous = self.q("onion price in Lasalgaon")
+        result = self.q("rice price in Mangaon", state="Maharashtra", crop=previous["crop"],
+                        ctx=previous["ctx"])
+        self.assertEqual(result["title"], "Rice · Mangaon")
+        self.assertEqual(result["record"]["modal"], 3300)
+
+    def test_unknown_explicit_city_does_not_reuse_previous_market(self):
+        previous = self.q("onion price in Lasalgaon")
+        result = self.q("rice price in Nowhereville", state="Maharashtra", crop=previous["crop"],
+                        ctx=previous["ctx"])
+        self.assertEqual(result["type"], "compare")
+        self.assertNotIn("market", result["ctx"])
+
     def test_spoken_price_report_localizes_apmc_city(self):
         dl._S["Maharashtra"]["rows"].append(
             {"commodity": "Wheat", "market": "APMC Beed", "district": "Beed",
