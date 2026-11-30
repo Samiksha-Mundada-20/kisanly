@@ -257,21 +257,28 @@ def has(text, alias):
         return False
     if alias.isascii():
         return re.search(r"(?<![a-z])" + re.escape(alias) + r"(?![a-z])", text) is not None
+    dev = any("\u0900" <= ch <= "\u097F" for ch in alias)
+    candidates = (text, text.replace("्य", "")) if dev else (text,)
     if len(alias) >= 4:
-        return alias in text
+        return any(alias in candidate for candidate in candidates)
     # short non-Latin alias: must start a word; the longest matching alias wins in find_commodity
-    start = 0
-    while True:
-        i = text.find(alias, start)
-        if i < 0:
-            return False
-        before = text[i - 1] if i else ""
-        after = text[i + len(alias)] if i + len(alias) < len(text) else ""
-        dev = any("\u0900" <= ch <= "\u097F" for ch in alias)
-        end_ok = not (after and _wordchar(after)) if dev else True  # other scripts add suffixes to nouns
-        if not (before and _wordchar(before)) and end_ok:
-            return True
-        start = i + 1
+    for candidate in candidates:
+        start = 0
+        while True:
+            i = candidate.find(alias, start)
+            if i < 0:
+                break
+            before = candidate[i - 1] if i else ""
+            after = candidate[i + len(alias)] if i + len(alias) < len(candidate) else ""
+            tail = candidate[i + len(alias):]
+            inflected = dev and tail.startswith((
+                "चा", "ची", "चे", "च्या", "ाचा", "ाची", "ाचे", "ाच्या", "का", "की", "के", "को", "में",
+            ))
+            end_ok = not dev or not (after and _wordchar(after)) or inflected
+            if not (before and _wordchar(before)) and end_ok:
+                return True
+            start = i + 1
+    return False
 
 def entry_for(name):
     n = (name or "").lower()
