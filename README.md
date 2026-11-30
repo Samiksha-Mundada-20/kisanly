@@ -7,6 +7,8 @@ Ask in Marathi, Hindi, Bengali, Gujarati, Kannada, Punjabi, Tamil, Telugu or Eng
     docker compose up --build
 Open http://localhost:8000 in Chrome. The first load of a state can take 1-2 minutes (the government API is slow); data is cached on disk for 10 minutes and survives restarts. The app checks for updates automatically every 10 minutes while open, and farmers can use “Check for updated prices” to check sooner.
 
+Vercel functions are pinned to Mumbai (`bom1`) to reach the India-hosted market data API.
+
 ## Keys (environment variables)
 | Name | Required | Purpose |
 |---|---|---|
