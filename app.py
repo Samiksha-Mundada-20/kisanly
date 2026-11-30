@@ -160,10 +160,13 @@ DEV = {  # English market/district name (lowercase) -> Devanagari spellings (fir
 }
 
 def disp_market(m, lang):
-    base = m.split("(")[0].strip()
+    base = market_city(m)
     if lang == "en":
         return base
-    return MARKET_NAME.get(lang, {}).get(m) or (DEV.get(base.lower(), [base])[0] if lang in ("hi", "mr") else base)
+    local = next((v for v in LOCAL.values() if v["en"].casefold() == base.casefold()), None)
+    return (MARKET_NAME.get(lang, {}).get(m) or
+            (local.get(lang) if local and lang in ("hi", "mr") else None) or
+            (DEV.get(base.lower(), [base])[0] if lang in ("hi", "mr") else base))
 
 def disp_district(dname, lang):
     return dname if lang not in ("hi", "mr") or not dname else DEV.get(dname.lower(), [dname])[0]

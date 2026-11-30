@@ -58,6 +58,16 @@ class T(unittest.TestCase):
         self.assertEqual(result["title"], "Rice · Mangaon")
         self.assertEqual(result["record"]["modal"], 3300)
 
+    def test_marathi_inflected_maize_and_city_do_not_reuse_selected_onion(self):
+        dl._S["Maharashtra"]["rows"].append(
+            {"commodity": "Maize", "market": "APMC Barshi", "district": "Barshi",
+             "date": "2026-11-30", "min": 3900, "max": 4300, "modal": 4100})
+        result = self.q("आज बार्शीमध्ये मक्याचा भाव काय आहे?", "mr", state="Maharashtra",
+                        crop="Onion", ctx={"state": "Maharashtra", "crop": "Onion", "market": "Lasalgaon"})
+        self.assertEqual(result["crop"], "Maize")
+        self.assertEqual(result["record"]["modal"], 4100)
+        self.assertEqual(result["title"], "मका · बार्शी")
+
     def test_unknown_explicit_city_does_not_reuse_previous_market(self):
         previous = self.q("onion price in Lasalgaon")
         result = self.q("rice price in Nowhereville", state="Maharashtra", crop=previous["crop"],

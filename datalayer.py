@@ -75,7 +75,7 @@ rice|rice|चावल|तांदूळ|rice,chawal,chaval,tandul,तांद
 paddy|paddy|धान|भात|paddy,dhan,dhaan,धान,भात
 soybean|soyabean,soybean|सोयाबीन|सोयाबीन|soybean,soyabean,soyabin,soya,सोयाबीन,सोयाबिन
 cotton|cotton|कपास|कापूस|cotton,kapas,kapus,कपास,कापूस,कापसा
-maize|maize|मक्का|मका|maize,corn,makka,maka,मक्का,मकई,मका
+maize|maize|मक्का|मका|maize,corn,makka,maka,मक्का,मक्के,मकई,मका,मक्याचा,मक्याची,मक्याचे,मक्याच्या
 bajra|bajra|बाजरा|बाजरी|bajra,bajri,बाजरा,बाजरी
 jowar|jowar|ज्वार|ज्वारी|jowar,jwari,ज्वार,ज्वारी
 moong|green gram|मूंग|मूग|moong,mung,मूंग,मूग
