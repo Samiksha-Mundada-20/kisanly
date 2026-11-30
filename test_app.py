@@ -98,6 +98,47 @@ class T(unittest.TestCase):
                 result = self.q(text, lang)
                 self.assertEqual(result["crop"], "Onion")
 
+    def test_all_supported_crop_labels_match_for_every_crop(self):
+        rows = [{"commodity": entry["subs"][0], "market": "Pune"} for entry in dl.COMM]
+        locales = {
+            "en": {entry["key"]: entry["al"][0] for entry in dl.COMM},
+            "hi": {entry["key"]: entry["hi"] for entry in dl.COMM},
+            "mr": {entry["key"]: entry["mr"] for entry in dl.COMM},
+            **dl.LANG_CROP_LABELS,
+        }
+        with patch.object(dl, "snapshot", return_value={"rows": rows}):
+            for lang, labels in locales.items():
+                for key, label in labels.items():
+                    with self.subTest(lang=lang, crop=key):
+                        _, detected = dl.find_commodity(label, "Maharashtra", app.CROP_GEN.get(lang, {}))
+                        self.assertEqual(detected, key)
+
+    def test_local_city_names_match_across_all_supported_indic_scripts(self):
+        markets = [f"APMC {entry['en']}" for entry in app.LOCAL.values()]
+        schemes = {
+            "bn": app.sanscript.BENGALI, "gu": app.sanscript.GUJARATI,
+            "kn": app.sanscript.KANNADA, "pa": app.sanscript.GURMUKHI,
+            "ta": app.sanscript.TAMIL, "te": app.sanscript.TELUGU,
+        }
+        for entry in app.LOCAL.values():
+            expected = f"APMC {entry['en']}"
+            for alias in (entry["hi"], entry["mr"]):
+                with self.subTest(city=entry["en"], alias=alias):
+                    self.assertEqual(app.guess_market(alias, markets), expected)
+            for lang, scheme in schemes.items():
+                alias = app.sanscript.transliterate(entry["hi"], app.sanscript.DEVANAGARI, scheme)
+                with self.subTest(city=entry["en"], lang=lang):
+                    self.assertEqual(app.guess_market(alias, markets), expected)
+
+    def test_dynamic_market_names_get_indic_aliases(self):
+        market = "Mangaon"
+        dev_name = app.sanscript.transliterate(market.lower(), app.sanscript.ITRANS, app.sanscript.DEVANAGARI)
+        self.assertEqual(app.guess_market(dev_name, [market]), market)
+        for scheme in app._CITY_TRANSLITERATION_SCHEMES:
+            alias = app.sanscript.transliterate(dev_name, app.sanscript.DEVANAGARI, scheme)
+            with self.subTest(scheme=scheme):
+                self.assertEqual(app.guess_market(alias, [market]), market)
+
     def test_unknown_explicit_city_does_not_reuse_previous_market(self):
         previous = self.q("onion price in Lasalgaon")
         result = self.q("rice price in Nowhereville", state="Maharashtra", crop=previous["crop"],
@@ -188,6 +229,19 @@ class T(unittest.TestCase):
         self.assertIn("₹1500", result["reply"])
         self.assertIn("₹225", result["reply"])
         self.assertIn("किमान ₹1400 च्या जवळ", result["reply"])
+
+    def test_trader_offer_parses_fifteen_hundred(self):
+        for text in ("trader offering 15 sau", "trader offering 15 hundred",
+                     "व्यापारी १५ सौ बोलतोय", "व्यापारी पंधरा शंभर बोलतोय"):
+            with self.subTest(text=text):
+                result = self.q(text, "mr",
+                                ctx={"crop": "Onion", "market": "Lasalgaon", "state": "Maharashtra"})
+                self.assertEqual(result["type"], "offer_check")
+                self.assertIn("₹1500", result["reply"])
+        for phrase in ("fifteen hundred", "पंद्रह सौ", "পনেরো একশ", "પંદર સો",
+                       "ಹದಿನೈದು ನೂರು", "ਪੰਦਰਾਂ ਸੌ", "பதினைந்து நூறு", "పదిహేను వంద"):
+            with self.subTest(phrase=phrase):
+                self.assertEqual(app.find_qty(phrase), 1500)
 
     def test_trader_offer_inside_market_range_is_fair(self):
         result = self.q("trader offering 1800", ctx={"crop": "Onion", "market": "Lasalgaon"})

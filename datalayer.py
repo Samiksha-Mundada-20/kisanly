@@ -121,6 +121,11 @@ for line in _COMM.splitlines():
     k, subs, hi, mr, al = line.split("|")
     COMM.append({"key": k, "subs": subs.split(","), "hi": hi, "mr": mr, "al": al.split(",")})
 
+for entry in COMM:
+    for lang in ("hi", "mr"):
+        if entry[lang] and entry[lang] not in entry["al"]:
+            entry["al"].append(entry[lang])
+
 def _english_plural(phrase):
     words = phrase.lower().split()
     if not words or not all(re.fullmatch(r"[a-z]+", word) for word in words):

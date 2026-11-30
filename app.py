@@ -1,9 +1,11 @@
-import os, re, json, difflib, datetime as dt, time, math
+import os, re, json, difflib, datetime as dt, time, math, unicodedata
 import base64
+from functools import lru_cache
 from pathlib import Path
 from urllib.parse import quote
 import requests
 import datalayer as dl
+from indic_transliteration import sanscript
 from flask import Flask, request, jsonify, send_from_directory
 
 BASE = Path(__file__).parent
@@ -29,6 +31,7 @@ dl.KEY = KEY
 dl.RES = RES
 CACHE = Path(os.getenv("CACHE_FILE", "/tmp/kisanly_history.json"))
 LOCAL = json.loads((BASE / "data" / "markets_local.json").read_text(encoding="utf-8"))
+LOCAL_BY_EN = {v["en"].casefold(): v for v in LOCAL.values()}
 
 CROPS = {
     "onion": ["onion", "kanda", "kande", "pyaaz", "pyaz", "प्याज", "पयाज", "कांदा", "कांदे", "कांद्याचा", "कांद्या"],
@@ -129,6 +132,24 @@ _NUMS = [("dedh sau", 150), ("dhai sau", 250), ("paanch sau", 500), ("panch sau"
          ("ஐம்பது", 50), ("நாற்பது", 40), ("இருபது", 20), ("பத்து", 10), ("நூறு", 100),
          ("యాభై", 50), ("నలభై", 40), ("ఇరవై", 20), ("పది", 10), ("వంద", 100)]
 NUMS = sorted(_NUMS, key=lambda x: -len(x[0]))
+_HUNDRED_WORDS = (
+    "hundred", "sau", "shambhar", "shambar", "सौ", "शंभर", "একশ", "শত",
+    "સો", "ನೂರು", "ਸੌ", "நூறு", "వంద",
+)
+_FIFTEEN_WORDS = (
+    "fifteen", "pandrah", "pandra", "पंद्रह", "पंधरा", "পনেরো", "পনের",
+    "પંદર", "ಹದಿನೈದು", "ਪੰਦਰਾਂ", "பதினைந்து", "పదిహేను",
+)
+_CITY_TRANSLITERATION_SCHEMES = (
+    sanscript.BENGALI, sanscript.GUJARATI, sanscript.KANNADA,
+    sanscript.GURMUKHI, sanscript.TAMIL, sanscript.TELUGU,
+)
+_CITY_LOCATION_SUFFIXES = (
+    "में", "मे", "पर", "से", "पास", "मध्ये", "मधून", "जवळ",
+    "এ", "তে", "থেকে", "কাছে", "માં", "થી", "થી",
+    "ನಲ್ಲಿ", "ಗೆ", "ದಿಂದ", "ಹತ್ತಿರ", "ਵਿੱਚ", "ਵਿਚ", "ਤੋਂ",
+    "இல்", "வில்", "க்கு", "இருந்து", "లో", "కు", "నుండి", "దగ్గర",
+)
 MONTHS = {
     "hi": ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"],
     "mr": ["जानेवारी", "फेब्रुवारी", "मार्च", "एप्रिल", "मे", "जून", "जुलै", "ऑगस्ट", "सप्टेंबर", "ऑक्टोबर", "नोव्हेंबर", "डिसेंबर"],
@@ -158,6 +179,48 @@ DEV = {  # English market/district name (lowercase) -> Devanagari spellings (fir
  "ujjain": ["उज्जैन"], "ahmedabad": ["अहमदाबाद"], "rajkot": ["राजकोट"], "hubli": ["हुबळी", "हुबली"], "jaipur": ["जयपुर"],
  "lucknow": ["लखनऊ"], "delhi": ["दिल्ली"],
 }
+
+@lru_cache(maxsize=4096)
+def market_aliases(name):
+    base = market_city(name)
+    aliases = {base}
+    aliases.update(DEV.get(base.casefold(), []))
+    local = LOCAL_BY_EN.get(base.casefold())
+    devanagari = {
+        alias for alias in aliases
+        if any("\u0900" <= char <= "\u097f" for char in alias)
+    }
+    if local:
+        aliases.update((local["hi"], local["mr"]))
+        devanagari.update((local["hi"], local["mr"]))
+    generated = sanscript.transliterate(base.lower(), sanscript.ITRANS, sanscript.DEVANAGARI)
+    if any("\u0900" <= char <= "\u097f" for char in generated):
+        aliases.add(generated)
+        devanagari.add(generated)
+    for alias in devanagari:
+        for scheme in _CITY_TRANSLITERATION_SCHEMES:
+            aliases.add(sanscript.transliterate(alias, sanscript.DEVANAGARI, scheme))
+    return tuple(sorted((alias for alias in aliases if alias), key=len, reverse=True))
+
+def _wordchar(char):
+    return bool(char) and unicodedata.category(char)[0] in "LMN"
+
+def _native_market_alias_match(text, alias):
+    start = 0
+    while True:
+        index = text.find(alias, start)
+        if index < 0:
+            return False
+        before = text[index - 1] if index else ""
+        if not _wordchar(before):
+            end = index + len(alias)
+            after = text[end] if end < len(text) else ""
+            if not _wordchar(after):
+                return True
+            tail = text[end:]
+            if any(tail.startswith(suffix) for suffix in _CITY_LOCATION_SUFFIXES):
+                return True
+        start = index + 1
 
 def disp_market(m, lang):
     base = market_city(m)
@@ -374,11 +437,22 @@ def find_key(text, table):
             return k
 
 def find_qty(text):
+    text = norm(text)
+    for word in _HUNDRED_WORDS:
+        m = re.search(r"(?<!\w)(\d+(?:\.\d+)?)\s*" + re.escape(word) + r"(?!\w)", text)
+        if m:
+            return float(m.group(1)) * 100
+    for number_word in _FIFTEEN_WORDS:
+        for hundred_word in _HUNDRED_WORDS:
+            pattern = (r"(?<!\w)" + re.escape(number_word) + r"\s+"
+                       + re.escape(hundred_word) + r"(?!\w)")
+            if re.search(pattern, text):
+                return 1500
     m = re.search(r"(\d+(?:\.\d+)?)", text)
     if m:
         return float(m.group(1))
     for w, v in NUMS:
-        if w in text:
+        if re.search(r"(?<!\w)" + re.escape(w) + r"(?!\w)", text):
             return v
 
 def build_board(crop, state):
@@ -419,24 +493,23 @@ def resolve_market(name, available_markets):
     return name
 
 def guess_market(text, available_markets):
-    text = text.lower()
-    for k in sorted(available_markets, key=lambda name: -len(market_city(name))):
+    text = text.casefold()
+    candidates = set(available_markets)
+    candidates.update(v["en"] for v in LOCAL.values())
+    candidates.update(DEV)
+    for k in sorted(candidates, key=lambda name: -len(market_city(name))):
+        aliases = set(market_aliases(k))
         base = market_city(k).lower()
-        aliases = set(DEV.get(base, []))
-        aliases.update((
-            base,
-            re.sub(r"[^a-z0-9]+", "", base),
-        ))
-        if any(
-            (re.search(r"(?<![a-z])" + re.escape(alias.lower()) + r"(?![a-z])", text) is not None)
-            if alias.isascii() else alias in text
-            for alias in aliases if alias
-        ):
-            return k
-    for v in LOCAL.values():
-        if any(alias.lower() in text for alias in (v["en"], v["hi"], v["mr"]) if alias):
-            return resolve_market(v["en"], available_markets) or v["en"]
-    names = {market_city(k).lower(): k for k in available_markets}
+        aliases.add(re.sub(r"[^a-z0-9]+", "", base))
+        for alias in aliases:
+            if alias.isascii():
+                found = re.search(r"(?<![a-z])" + re.escape(alias.casefold()) + r"(?![a-z])", text)
+            else:
+                found = (alias.casefold() in text if len(alias) >= 5
+                         else _native_market_alias_match(text, alias.casefold()))
+            if found:
+                return resolve_market(k, available_markets)
+    names = {market_city(k).lower(): k for k in candidates}
     for w in re.findall(r"[a-z]{4,}", text):
         m = difflib.get_close_matches(w, list(names), n=1, cutoff=0.84)
         if m:
