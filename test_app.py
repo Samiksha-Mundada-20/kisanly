@@ -98,6 +98,11 @@ class T(unittest.TestCase):
         with patch.dict("os.environ", {"DATA_GOV_RESOURCE_ID": "  "}):
             self.assertEqual(dl.resource_id(), dl.DEFAULT_RESOURCE_ID)
 
+    def test_connection_diagnostics_include_types_not_exception_text(self):
+        error = dl.requests.ConnectionError("api-key=must-not-leak")
+        error.__cause__ = OSError("sensitive network detail")
+        self.assertEqual(dl._exception_type_chain(error), "ConnectionError/OSError")
+
     def test_crop_not_sold_in_that_market_offers_best_markets(self):
         r = self.q("rice price in Lasalgaon")
         self.assertEqual(r["type"], "compare"); self.assertTrue(r["items"])

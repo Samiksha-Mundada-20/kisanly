@@ -276,6 +276,21 @@ def find_state(text):
             return s["en"]
 
 # ---------- HTTP ----------
+def _exception_type_chain(error):
+    names, pending, seen = [], [error], set()
+    while pending and len(names) < 5:
+        current = pending.pop(0)
+        if id(current) in seen:
+            continue
+        seen.add(id(current))
+        name = type(current).__name__
+        if name not in names:
+            names.append(name)
+        for nested in (current.__cause__, current.__context__, *current.args):
+            if isinstance(nested, BaseException):
+                pending.append(nested)
+    return "/".join(names)
+
 def _get(params, timeout=(10, 90), tries=3):
     last = "upstream_error"
     for i in range(tries):
@@ -290,7 +305,7 @@ def _get(params, timeout=(10, 90), tries=3):
         except requests.Timeout:
             last = "timeout"
         except requests.RequestException as e:
-            last = type(e).__name__
+            last = _exception_type_chain(e)
         except ValueError:
             last = "invalid_response"
         time.sleep(1.5 * (i + 1))
