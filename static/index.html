@@ -172,7 +172,7 @@ function stopSpeech(){speechRequest++;if(window.speechSynthesis)speechSynthesis.
 function say(t){$('heard').textContent=t;speak(t)}
 /* static labels */
 function labels(){const m=M();document.documentElement.lang=L();
- $('brand').innerHTML=`${m.brand}<small>${m.tag}</small>`;$('ex').textContent=m.ex;$('btitle').textContent=latestLabel();$('refresh').textContent=(REFRESH_TEXT[L()]||REFRESH_TEXT.en).button;$('tsum').textContent=m.type;$('txt').placeholder=m.ph;$('askbtn').textContent=m.ask;
+ $('brand').innerHTML=`Kisanly<small>${m.tag}</small>`;$('ex').textContent=m.ex;$('btitle').textContent=latestLabel();$('refresh').textContent=(REFRESH_TEXT[L()]||REFRESH_TEXT.en).button;$('tsum').textContent=m.type;$('txt').placeholder=m.ph;$('askbtn').textContent=m.ask;
  setMic('');
  $('langs').innerHTML='';LANGS.forEach(([c,n])=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',c===LANG);b.onclick=()=>{LANG=c;try{localStorage.setItem('lang',c)}catch(e){}$('out').innerHTML='';labels();loadMeta()};$('langs').appendChild(b)});
  renderPickers();loadVoices()}

@@ -118,6 +118,11 @@ class T(unittest.TestCase):
                                            "commission_percent": 2.5, "transport_cost": 2000}).get_json()
         self.assertIn("40", n["note"])
         self.assertIn("Estimated after-cost range: ₹107200 to ₹130600", n["note"])
+        for lang in app.NOTE:
+            localized = self.c.post("/api/note", json={**r["pending"], "lang": lang,
+                                                       "commission_percent": 2.5,
+                                                       "transport_cost": 2000}).get_json()
+            self.assertIn("Kisanly", localized["note"].splitlines()[0])
 
     def test_trader_offer_check_uses_localized_digits_and_context(self):
         result = self.q("व्यापारी १५०० बोलतोय", "mr",
